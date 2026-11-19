@@ -3,7 +3,7 @@
   "info": {
     "title": "讯息 soonshe API",
     "version": "1.0.0",
-    "description": "适用于自定义客户端和嵌入式设备的 API。生成并撤销密钥需要登录官方网页端。"
+    "description": "自定义客户端和嵌入式设备可使用同一把 API Key。生成并撤销密钥需要登录官方网页端。网页注册支持的邮箱后缀见开发文档 README。"
   },
   "servers": [
     {
@@ -53,7 +53,7 @@
       },
       "patch": {
         "operationId": "updateAccount",
-        "summary": "更新昵称和隐私设置",
+        "summary": "更新昵称、隐私设置或聊天配色",
         "tags": [
           "账户"
         ],
@@ -409,7 +409,7 @@
             }
           }
         },
-        "description": "目标账号关闭搜索时返回 404。"
+        "description": "申请等待接收方通过 PATCH /contacts/{id} 接受。目标账号关闭搜索时返回 404。"
       }
     },
     "/contacts/{id}": {
@@ -1103,7 +1103,8 @@
     "/device": {
       "get": {
         "operationId": "getDeviceBinding",
-        "summary": "核对设备密钥绑定的好友",
+        "summary": "核对设备的发信账号",
+        "description": "使用通用 API Key 时返回账号 ID。使用已绑定收件人的旧版设备密钥时返回绑定的好友。",
         "tags": [
           "设备发信"
         ],
@@ -1131,6 +1132,9 @@
         },
         "security": [
           {
+            "accountKey": []
+          },
+          {
             "deviceKey": []
           }
         ]
@@ -1139,7 +1143,8 @@
     "/device/messages": {
       "post": {
         "operationId": "sendDeviceMessage",
-        "summary": "给设备密钥绑定的好友发信",
+        "summary": "从设备向好友发送文本",
+        "description": "使用通用 API Key 时需填写收件好友的账号 ID。使用已绑定收件人的旧版设备密钥时省略收件人。",
         "tags": [
           "设备发信"
         ],
@@ -1167,6 +1172,9 @@
         },
         "security": [
           {
+            "accountKey": []
+          },
+          {
             "deviceKey": []
           }
         ],
@@ -1175,7 +1183,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SendMessage"
+                "$ref": "#/components/schemas/DeviceSendMessage"
               }
             }
           }
@@ -1188,12 +1196,12 @@
       "accountKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "在官方网页生成的账户密钥。修改账号 ID、邮箱或密码后失效。"
+        "description": "在官方网页生成的通用 API Key，可用于客户端和设备。修改账号 ID、邮箱或密码后失效。"
       },
       "deviceKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "绑定到指定好友的设备密钥。修改账号 ID、邮箱或密码后失效。"
+        "description": "用于兼容已经绑定收件人的旧版设备密钥。修改账号 ID、邮箱或密码后失效。"
       }
     },
     "schemas": {
@@ -1257,6 +1265,9 @@
           "searchable_by_id": {
             "type": "boolean",
             "description": "是否允许其他账号通过账号 ID 查找本账号并发送好友请求。"
+          },
+          "chat_colors": {
+            "$ref": "#/components/schemas/ChatColors"
           }
         }
       },
@@ -1280,9 +1291,45 @@
           "searchable_by_id": {
             "type": "boolean",
             "description": "是否允许其他账号通过账号 ID 查找本账号并发送好友请求。"
+          },
+          "chat_colors": {
+            "$ref": "#/components/schemas/ChatColors"
           }
         },
         "additionalProperties": false
+      },
+      "ChatColors": {
+        "type": "object",
+        "description": "按账号同步的聊天配色。更新时仅合并提交的主题和颜色。",
+        "properties": {
+          "dark": {
+            "$ref": "#/components/schemas/ChatColorPalette"
+          },
+          "light": {
+            "$ref": "#/components/schemas/ChatColorPalette"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatColorPalette": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "$ref": "#/components/schemas/ChatColor"
+          },
+          "incoming": {
+            "$ref": "#/components/schemas/ChatColor"
+          },
+          "outgoing": {
+            "$ref": "#/components/schemas/ChatColor"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatColor": {
+        "type": "string",
+        "pattern": "^(#[0-9a-fA-F]{6})?$",
+        "description": "十六进制 RGB 颜色。空字符串恢复默认。"
       },
       "Contact": {
         "type": "object",
@@ -1595,6 +1642,10 @@
       "DeviceInfo": {
         "type": "object",
         "properties": {
+          "account_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{1,17}$"
+          },
           "recipient": {
             "type": "object",
             "properties": {
@@ -1612,9 +1663,36 @@
             ]
           }
         },
-        "required": [
-          "recipient"
+        "oneOf": [
+          {
+            "required": ["account_id"]
+          },
+          {
+            "required": ["recipient"]
+          }
         ]
+      },
+      "DeviceSendMessage": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "client_id": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "可选的幂等标识，最大 100 字节。网络重试时复用。"
+          },
+          "recipient_account_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{1,17}$",
+            "description": "已添加好友的账号 ID。通用 API Key 必填，旧版绑定设备密钥省略。"
+          }
+        },
+        "required": ["body"],
+        "additionalProperties": false
       },
       "DeviceReceipt": {
         "type": "object",

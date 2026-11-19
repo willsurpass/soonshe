@@ -2,20 +2,33 @@
 
 用一把 API Key 和这份文档，就可以让 AI Agent 帮你做自己的讯息客户端。网页、桌面程序和 ESP32 都可以使用同一套 HTTPS API。
 
-官方网页端提供完整功能。自定义客户端的可用能力以本仓库的 API 文档为准。设备密钥面向只需给指定好友发信的设备。
+官方网页端提供完整功能。自定义客户端和设备使用同一种 API Key，可用能力见本仓库的 OpenAPI。
 
 ## 准备两样东西
 
-1. **一把 API Key。** 在 `/login/` 登录讯息，进入 `/app/` 聊天界面。在「设置 → 个人账户 API → 申请密钥」选择对应类型。定制客户端选账户密钥。只负责发信的设备选设备密钥，并指定一位好友。
+1. **一把 API Key。** 在 `/login/` 登录讯息，进入 `/app/` 聊天界面。在「设置 → 个人账户 API → 申请密钥」填入名称并生成。网页定制客户端和联网设备可使用同一把密钥。
 2. **这份文档的仓库链接。** 官方网页的「查看 OpenAPI 文档」会打开本仓库。将链接提供给有仓库访问权限的 Agent，让它先读 [OpenAPI](./openapi.json)，再按你希望的样式或设备规格编写客户端。
 
 把真实密钥填进客户端的本地配置，或者通过开发环境的密钥功能提供给 Agent。命令行例子使用 `SOONSHE_API_KEY` 环境变量。对外分发客户端时，由使用者各自配置密钥。每把密钥只完整显示一次，可以在网页端单独撤销。
+
+### 注册邮箱
+
+官方网页注册只接受以下邮箱后缀，域名按完整匹配，发验证码和提交注册时都会校验。
+
+- `gmail.com`
+- `outlook.com`、`hotmail.com`、`live.com`
+- `yahoo.com`
+- `icloud.com`、`me.com`、`mac.com`
+- `aol.com`
+- `proton.me`、`protonmail.com`、`pm.me`
+- `qq.com`、`foxmail.com`
+- `163.com`、`126.com`、`yeah.net`、`188.com`
 
 ## 让 Agent 开始
 
 ```text
 请阅读我提供的开发文档仓库，按 openapi.json 给我做一个自己的讯息客户端。
-从本地环境变量 SOONSHE_API_KEY 读取账户密钥。先请求 GET /me 验证连接，再实现我要的功能。
+从本地环境变量 SOONSHE_API_KEY 读取 API Key。先请求 GET /me 验证连接，再实现我要的功能。
 开发测试时用模拟消息验证界面和错误状态。
 ```
 
@@ -38,6 +51,7 @@ curl --fail-with-body \
 | --- | --- |
 | 显示自己的账号、昵称和隐私选项 | `GET /me`、`PATCH /me` |
 | 按账号 ID 查找和添加好友 | `GET /contacts/lookup?q=账号ID`、`POST /contacts` |
+| 查看和接受好友申请 | `GET /contacts`、`PATCH /contacts/{id}` |
 | 列出会话和未读数 | `GET /conversations` |
 | 加载新消息、翻旧消息或搜索 | `GET /conversations/{id}/messages`，可传 `after`、`before` 或 `q` |
 | 发文本或 Emoji | `POST /conversations/{id}/messages` |
@@ -46,9 +60,13 @@ curl --fail-with-body \
 
 好友的数字 `id` 用于接口路径，公开 `account_id` 用于好友搜索和发送好友请求。账户邮箱仅可从自己的 `GET /me` 读取。消息按数字 `id` 升序返回，时间戳是 Unix 秒。接收增量消息时，用最后收到的消息 ID 调用 `?after=ID`。如果连续返回满页，继续请求，直到该页少于 80 条。
 
+收到的申请显示为 `incoming`，发出的申请显示为 `outgoing`。接收方用 `PATCH /contacts/{id}` 接受后，关系变为 `friend`，双方可以发信。
+
 设置 `searchable_by_id: false` 后，按账号 ID 查找或发送新好友请求会返回 404。已有好友关系及消息接口照常使用。
 
-在官方网页修改账号 ID、邮箱或密码后，账户密钥和设备密钥都会失效。请在官方网页重新申请，并更新自定义客户端或设备的配置。
+`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色、浅色主题中的 `background`、`incoming` 和 `outgoing` 配色。用 `PATCH /me` 更新时只提交要改的颜色，格式为 `#RRGGBB`。提交空字符串可恢复对应颜色的默认值。
+
+在官方网页修改账号 ID、邮箱或密码后，现有 API Key 都会失效。请在官方网页重新申请，并更新自定义客户端或设备的配置。
 
 发送消息的请求体可以是 `{"body":"你好 👋","client_id":"你的随机消息标识"}`。一条消息最多 4,000 个 Unicode 字符。为每条消息生成新的 `client_id`，重试同一条消息时沿用原来的 `client_id` 和发送内容。
 
@@ -69,13 +87,17 @@ curl --fail-with-body \
 
 ### 把讯息接到设备上
 
-设备密钥绑定到创建时选定的好友。用 `GET /device` 检查绑定，再调用 `POST /device/messages` 发送。发信接口只需要这把设备密钥和消息正文，收件人由服务端根据密钥确定。
+设备通过 `GET /device` 核对发信账号，再调用 `POST /device/messages` 发送。使用同一个 `SOONSHE_API_KEY`。请求体里的 `recipient_account_id` 是已添加好友的账号 ID。
 
 ```sh
 curl --fail-with-body \
-  -H "Authorization: Bearer ${SOONSHE_API_KEY:?请先配置设备密钥}" \
-  "$SOONSHE_API_BASE/device"
+  -H "Authorization: Bearer ${SOONSHE_API_KEY:?请先配置 API Key}" \
+  -H 'Content-Type: application/json' \
+  -d '{"recipient_account_id":"friend7","body":"设备在线","client_id":"esp32-唯一消息标识"}' \
+  "$SOONSHE_API_BASE/device/messages"
 ```
+
+已有的旧版设备密钥保留固定收件人，发送时省略 `recipient_account_id`，核对时 `GET /device` 返回绑定的 `recipient`。
 
 已经准备好一个可编译的例子，按下按钮就发一条消息。[ESP32 按钮发信器](./examples/esp32-sender/README.md)
 

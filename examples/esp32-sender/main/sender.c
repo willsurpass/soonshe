@@ -24,6 +24,12 @@
 #else
 #include "device_config.h.example"
 #endif
+#ifndef SOONSHE_API_KEY
+#define SOONSHE_API_KEY SOONSHE_DEVICE_KEY
+#endif
+#ifndef SOONSHE_RECIPIENT_ACCOUNT_ID
+#define SOONSHE_RECIPIENT_ACCOUNT_ID ""
+#endif
 
 static const char *TAG = "soonshe";
 static const EventBits_t wifi_ready = BIT0;
@@ -82,7 +88,9 @@ static char *message_body(void)
     }
     char *body = NULL;
     if (cJSON_AddStringToObject(payload, "body", SOONSHE_BUTTON_TEXT) &&
-        cJSON_AddStringToObject(payload, "client_id", client_id)) {
+        cJSON_AddStringToObject(payload, "client_id", client_id) &&
+        (sizeof(SOONSHE_RECIPIENT_ACCOUNT_ID) == 1 ||
+         cJSON_AddStringToObject(payload, "recipient_account_id", SOONSHE_RECIPIENT_ACCOUNT_ID))) {
         body = cJSON_PrintUnformatted(payload);
     }
     cJSON_Delete(payload);
@@ -102,7 +110,7 @@ static esp_err_t post_message(const char *body, int *status)
     if (!client) {
         return ESP_ERR_NO_MEM;
     }
-    esp_err_t result = esp_http_client_set_header(client, "Authorization", "Bearer " SOONSHE_DEVICE_KEY);
+    esp_err_t result = esp_http_client_set_header(client, "Authorization", "Bearer " SOONSHE_API_KEY);
     if (result == ESP_OK) {
         result = esp_http_client_set_header(client, "Content-Type", "application/json");
     }
@@ -155,9 +163,9 @@ static void send_message(void)
 
 void app_main(void)
 {
-    if (sizeof(SOONSHE_WIFI_SSID) < 2 || sizeof(SOONSHE_DEVICE_KEY) < 16 ||
+    if (sizeof(SOONSHE_WIFI_SSID) < 2 || sizeof(SOONSHE_API_KEY) < 16 ||
         strncmp(SOONSHE_API_BASE, "https://", sizeof("https://") - 1) != 0) {
-        ESP_LOGE(TAG, "Configure Wi-Fi, the HTTPS API base and a device key in main/device_config.h");
+        ESP_LOGE(TAG, "Configure Wi-Fi, the HTTPS API base and the API key in main/device_config.h");
         return;
     }
 
