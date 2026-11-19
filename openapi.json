@@ -206,7 +206,7 @@
             }
           }
         },
-        "description": "图片格式支持 PNG、JPEG、WebP 和 GIF。每张不超过 3 MB。",
+        "description": "图片格式支持 PNG、JPEG、WebP 和 GIF。每张不超过 3 MB，主页背景图须为 1:1 正方形。",
         "parameters": [
           {
             "name": "kind",
@@ -330,7 +330,8 @@
             },
             "description": "目标账号 ID，可带 @ 前缀。"
           }
-        ]
+        ],
+        "description": "账号关闭搜索时返回 404。"
       }
     },
     "/contacts": {
@@ -407,7 +408,8 @@
               }
             }
           }
-        }
+        },
+        "description": "目标账号关闭搜索时返回 404。"
       }
     },
     "/contacts/{id}": {
@@ -1062,6 +1064,12 @@
                 "schema": {
                   "$ref": "#/components/schemas/ProviderTurn"
                 }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string",
+                  "description": "每行是一条 JSON 记录，包含 delta、turn 或 error。"
+                }
               }
             }
           }
@@ -1088,7 +1096,8 @@
               }
             }
           }
-        }
+        },
+        "description": "模型机器人启用流式回复时，发送 Accept: application/x-ndjson 可逐行接收回复。中间事件包含 delta，成功结束事件包含 turn，失败结束事件包含 error。重试已完成的 client_id 时返回 JSON。"
       }
     },
     "/device": {
@@ -1179,7 +1188,7 @@
       "accountKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "在专业模式下生成的账户密钥。修改账号 ID、邮箱或密码后失效。"
+        "description": "在官方网页生成的账户密钥。修改账号 ID、邮箱或密码后失效。"
       },
       "deviceKey": {
         "type": "http",
@@ -1230,9 +1239,6 @@
           "show_typing": {
             "type": "boolean"
           },
-          "professional": {
-            "type": "boolean"
-          },
           "avatar_version": {
             "type": "integer",
             "format": "int64",
@@ -1242,6 +1248,15 @@
             "type": "integer",
             "format": "int64",
             "minimum": 0
+          },
+          "login_email_verification": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "是否在新网页登录时验证绑定邮箱。可在官方网页设置。"
+          },
+          "searchable_by_id": {
+            "type": "boolean",
+            "description": "是否允许其他账号通过账号 ID 查找本账号并发送好友请求。"
           }
         }
       },
@@ -1261,6 +1276,10 @@
           },
           "show_typing": {
             "type": "boolean"
+          },
+          "searchable_by_id": {
+            "type": "boolean",
+            "description": "是否允许其他账号通过账号 ID 查找本账号并发送好友请求。"
           }
         },
         "additionalProperties": false
@@ -1456,6 +1475,10 @@
             "type": "integer",
             "format": "int64",
             "minimum": 0
+          },
+          "stream_reply": {
+            "type": "boolean",
+            "description": "是否启用模型流式回复。"
           }
         },
         "required": [
@@ -1491,6 +1514,11 @@
             "type": "string",
             "maxLength": 4096,
             "writeOnly": true
+          },
+          "stream_reply": {
+            "type": "boolean",
+            "description": "是否启用模型流式回复。",
+            "default": false
           }
         },
         "required": [
@@ -1525,6 +1553,10 @@
             "type": "string",
             "maxLength": 4096,
             "writeOnly": true
+          },
+          "stream_reply": {
+            "type": "boolean",
+            "description": "是否启用模型流式回复。省略时保留原值。"
           }
         },
         "required": [
