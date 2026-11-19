@@ -1322,6 +1322,12 @@
           },
           "outgoing": {
             "$ref": "#/components/schemas/ChatColor"
+          },
+          "time": {
+            "$ref": "#/components/schemas/ChatColor"
+          },
+          "date": {
+            "$ref": "#/components/schemas/ChatColor"
           }
         },
         "additionalProperties": false

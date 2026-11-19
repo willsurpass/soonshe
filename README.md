@@ -64,7 +64,7 @@ curl --fail-with-body \
 
 设置 `searchable_by_id: false` 后，按账号 ID 查找或发送新好友请求会返回 404。已有好友关系及消息接口照常使用。
 
-`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色、浅色主题中的 `background`、`incoming` 和 `outgoing` 配色。用 `PATCH /me` 更新时只提交要改的颜色，格式为 `#RRGGBB`。提交空字符串可恢复对应颜色的默认值。
+`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。字段 `background`、`incoming`、`outgoing`、`time` 和 `date` 依次对应聊天背景、收到的气泡、发出的气泡、消息时间和居中日期。用 `PATCH /me` 更新时只提交要改的颜色，格式为 `#RRGGBB`。提交空字符串可恢复对应颜色的默认值。
 
 在官方网页修改账号 ID、邮箱或密码后，现有 API Key 都会失效。请在官方网页重新申请，并更新自定义客户端或设备的配置。
 
