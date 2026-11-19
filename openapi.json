@@ -53,7 +53,7 @@
       },
       "patch": {
         "operationId": "updateAccount",
-        "summary": "更新昵称、隐私设置或聊天配色",
+        "summary": "更新当前账号资料和偏好",
         "tags": [
           "账户"
         ],
@@ -1262,6 +1262,22 @@
             "readOnly": true,
             "description": "是否在新网页登录时验证绑定邮箱。可在官方网页设置。"
           },
+          "interface_language": {
+            "type": "string",
+            "enum": ["", "zh-CN", "en"],
+            "description": "按账号同步的界面语言。空字符串表示尚未设置。"
+          },
+          "time_zone": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Asia/Shanghai",
+            "description": "账号的 IANA 显示时区。空字符串表示跟随设备。"
+          },
+          "show_time_zone": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否在消息时间后显示时区偏移。"
+          },
           "searchable_by_id": {
             "type": "boolean",
             "description": "是否允许其他账号通过账号 ID 查找本账号并发送好友请求。"
@@ -1287,6 +1303,21 @@
           },
           "show_typing": {
             "type": "boolean"
+          },
+          "interface_language": {
+            "type": "string",
+            "enum": ["zh-CN", "en"],
+            "description": "设置该账号的界面语言。"
+          },
+          "time_zone": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Asia/Shanghai",
+            "description": "修改账号的 IANA 显示时区。提交空字符串可跟随设备。"
+          },
+          "show_time_zone": {
+            "type": "boolean",
+            "description": "是否在消息时间后显示时区偏移。"
           },
           "searchable_by_id": {
             "type": "boolean",
@@ -1469,6 +1500,9 @@
             "format": "int64",
             "minimum": 0
           },
+          "time_zone": {
+            "$ref": "#/components/schemas/MessageTimeZone"
+          },
           "read": {
             "type": "boolean"
           }
@@ -1493,6 +1527,9 @@
             "type": "string",
             "maxLength": 100,
             "description": "可选的幂等标识，最大 100 字节。网络重试时复用。"
+          },
+          "time_zone": {
+            "$ref": "#/components/schemas/SendingTimeZone"
           }
         },
         "required": [
@@ -1636,6 +1673,9 @@
             "type": "integer",
             "format": "int64",
             "minimum": 0
+          },
+          "time_zone": {
+            "$ref": "#/components/schemas/MessageTimeZone"
           }
         },
         "required": [
@@ -1691,6 +1731,9 @@
             "maxLength": 100,
             "description": "可选的幂等标识，最大 100 字节。网络重试时复用。"
           },
+          "time_zone": {
+            "$ref": "#/components/schemas/SendingTimeZone"
+          },
           "recipient_account_id": {
             "type": "string",
             "pattern": "^[a-zA-Z0-9]{1,17}$",
@@ -1712,12 +1755,27 @@
             "type": "integer",
             "format": "int64",
             "minimum": 0
+          },
+          "time_zone": {
+            "$ref": "#/components/schemas/MessageTimeZone"
           }
         },
         "required": [
           "id",
           "sent_at"
         ]
+      },
+      "MessageTimeZone": {
+        "type": "string",
+        "maxLength": 80,
+        "example": "Asia/Shanghai",
+        "description": "发送时使用的 IANA 时区。消息没有时区记录时省略。"
+      },
+      "SendingTimeZone": {
+        "type": "string",
+        "maxLength": 80,
+        "example": "Asia/Shanghai",
+        "description": "本次发送使用的 IANA 时区。若为空或省略，使用账号已选的时区。"
       }
     }
   }
