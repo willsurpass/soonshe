@@ -1270,8 +1270,8 @@
           "time_zone": {
             "type": "string",
             "maxLength": 80,
-            "example": "Asia/Shanghai",
-            "description": "账号的 IANA 显示时区。空字符串表示跟随设备。"
+            "example": "UTC+8",
+            "description": "账号的固定 UTC 偏移量或 IANA 时区。空字符串表示跟随设备。"
           },
           "show_time_zone": {
             "type": "boolean",
@@ -1312,8 +1312,8 @@
           "time_zone": {
             "type": "string",
             "maxLength": 80,
-            "example": "Asia/Shanghai",
-            "description": "修改账号的 IANA 显示时区。提交空字符串可跟随设备。"
+            "example": "UTC+5:30",
+            "description": "修改账号时区，支持 UTC-12 至 UTC+14 之间的固定偏移量和 IANA 时区。提交空字符串可跟随设备。"
           },
           "show_time_zone": {
             "type": "boolean",
@@ -1768,14 +1768,14 @@
       "MessageTimeZone": {
         "type": "string",
         "maxLength": 80,
-        "example": "Asia/Shanghai",
-        "description": "发送时使用的 IANA 时区。消息没有时区记录时省略。"
+        "example": "UTC+8",
+        "description": "发送时使用的固定 UTC 偏移量或 IANA 时区。消息没有时区记录时省略。"
       },
       "SendingTimeZone": {
         "type": "string",
         "maxLength": 80,
-        "example": "Asia/Shanghai",
-        "description": "本次发送使用的 IANA 时区。若为空或省略，使用账号已选的时区。"
+        "example": "UTC-5",
+        "description": "本次发送使用的固定 UTC 偏移量或 IANA 时区。若为空或省略，使用账号已选的时区。"
       }
     }
   }
