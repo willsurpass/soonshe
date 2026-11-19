@@ -293,7 +293,7 @@
     "/contacts/lookup": {
       "get": {
         "operationId": "findContact",
-        "summary": "按账号 ID 或公开邮箱查找",
+        "summary": "按账号 ID 查找",
         "tags": [
           "账户"
         ],
@@ -327,7 +327,8 @@
             "schema": {
               "type": "string",
               "minLength": 1
-            }
+            },
+            "description": "目标账号 ID，可带 @ 前缀。"
           }
         ]
       }
@@ -395,7 +396,8 @@
                 "properties": {
                   "identifier": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "目标账号 ID，可带 @ 前缀。"
                   }
                 },
                 "required": [
@@ -1177,12 +1179,12 @@
       "accountKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "在专业模式下生成的账户密钥。"
+        "description": "在专业模式下生成的账户密钥。修改账号 ID、邮箱或密码后失效。"
       },
       "deviceKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "绑定到指定好友的设备密钥。"
+        "description": "绑定到指定好友的设备密钥。修改账号 ID、邮箱或密码后失效。"
       }
     },
     "schemas": {
@@ -1211,15 +1213,13 @@
           },
           "email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "description": "当前账户的私人邮箱。"
           },
           "name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 32
-          },
-          "show_email": {
-            "type": "boolean"
           },
           "show_online": {
             "type": "boolean"
@@ -1253,9 +1253,6 @@
             "minLength": 1,
             "maxLength": 32
           },
-          "show_email": {
-            "type": "boolean"
-          },
           "show_online": {
             "type": "boolean"
           },
@@ -1282,10 +1279,6 @@
           },
           "name": {
             "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "description": "对方隐藏邮箱时为空字符串。"
           },
           "online": {
             "type": "boolean"
@@ -1314,7 +1307,6 @@
           "id",
           "account_id",
           "name",
-          "email",
           "online",
           "status",
           "avatar_version",
@@ -1335,10 +1327,6 @@
           },
           "name": {
             "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "description": "对方隐藏邮箱时为空字符串。"
           },
           "online": {
             "type": "boolean"
