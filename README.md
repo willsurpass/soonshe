@@ -1,0 +1,75 @@
+# 讯息 soonshe 开发文档
+
+用一把 API Key 和这份文档，就可以让 AI Agent 帮你做自己的讯息客户端。网页、桌面程序和 ESP32 都可以使用同一套 HTTPS API。
+
+官方网页端提供完整功能。自定义客户端的可用能力以本仓库的 API 文档为准。设备密钥面向只需给指定好友发信的设备。
+
+## 准备两样东西
+
+1. **一把 API Key。** 登录讯息，在「设置 → 使用模式」开启专业模式，再到「个人账户 API → 申请密钥」。定制客户端选账户密钥。只负责发信的设备选设备密钥，并指定一位好友。
+2. **这份文档的仓库链接。** 将仓库链接交给 Agent，让它先读 [OpenAPI](./openapi.json)，再按你希望的样式或设备规格编写客户端。
+
+把真实密钥填进客户端的本地配置，或者通过开发环境的密钥功能提供给 Agent。命令行例子使用 `SOONSHE_API_KEY` 环境变量。对外分发客户端时，由使用者各自配置密钥。每把密钥只完整显示一次，可以在网页端单独撤销。关闭专业模式会暂停所有账户密钥和设备密钥。
+
+## 让 Agent 开始
+
+```text
+请阅读我提供的开发文档仓库，按 openapi.json 给我做一个自己的讯息客户端。
+从本地环境变量 SOONSHE_API_KEY 读取账户密钥。先请求 GET /me 验证连接，再实现我要的功能。
+开发测试时用模拟消息验证界面和错误状态。
+```
+
+## 连接 API
+
+规划中的正式地址为 `https://soonshe.com/api/v1`，上线后使用。本机验收可使用 `http://127.0.0.1:8080/api/v1`。发送 JSON 请求时带上 `Content-Type: application/json`，身份验证使用 `Authorization: Bearer <API Key>`。
+
+```sh
+SOONSHE_API_BASE='http://127.0.0.1:8080/api/v1'
+curl --fail-with-body \
+  -H "Authorization: Bearer ${SOONSHE_API_KEY:?请先设置 SOONSHE_API_KEY}" \
+  "$SOONSHE_API_BASE/me"
+```
+
+### 自己做客户端
+
+| 想做什么 | 从哪里开始 |
+| --- | --- |
+| 显示自己的账号、昵称和隐私选项 | `GET /me`、`PATCH /me` |
+| 查找和添加好友 | `GET /contacts/lookup?q=账号ID`、`POST /contacts` |
+| 列出会话和未读数 | `GET /conversations` |
+| 加载新消息、翻旧消息或搜索 | `GET /conversations/{id}/messages`，可传 `after`、`before` 或 `q` |
+| 发文本或 Emoji | `POST /conversations/{id}/messages` |
+| 更新已读、在线和正在输入状态 | `POST /conversations/{id}/read`、`POST /presence`、`POST /conversations/{id}/typing` |
+| 使用自己的云端模型机器人 | `/provider-bots` 和 `/provider-bots/{id}/messages` |
+
+好友的数字 `id` 用于接口路径，公开 `account_id` 用于好友搜索。消息按数字 `id` 升序返回，时间戳是 Unix 秒。接收增量消息时，用最后收到的消息 ID 调用 `?after=ID`。如果连续返回满页，继续请求，直到该页少于 80 条。
+
+发送消息的请求体可以是 `{"body":"你好 👋","client_id":"你的随机消息标识"}`。一条消息最多 4,000 个 Unicode 字符。为每条消息生成新的 `client_id`，重试同一条消息时沿用原来的 `client_id` 和发送内容。
+
+### 把讯息接到设备上
+
+设备密钥绑定到创建时选定的好友。用 `GET /device` 检查绑定，再调用 `POST /device/messages` 发送。发信接口只需要这把设备密钥和消息正文，收件人由服务端根据密钥确定。
+
+```sh
+curl --fail-with-body \
+  -H "Authorization: Bearer ${SOONSHE_API_KEY:?请先配置设备密钥}" \
+  "$SOONSHE_API_BASE/device"
+```
+
+已经准备好一个可编译的例子，按下按钮就发一条消息。[ESP32 按钮发信器](./examples/esp32-sender/README.md)
+
+### 返回状态
+
+| HTTP | 含义 |
+| --- | --- |
+| `200` | 读取或更新成功 |
+| `201` | 创建或发送成功，重试已接受的消息也会返回成功 |
+| `204` | 操作成功，无响应体 |
+| `400` | 检查请求格式、参数和消息长度 |
+| `401` | 密钥缺失、无效、已撤销，或账号退出了专业模式 |
+| `403` | 该类型的密钥无法调用此接口 |
+| `404` | 记录不存在，或当前账号不可访问 |
+| `409` | 会话已不可用，或相同 `client_id` 对应了另一条内容 |
+| `429` | 请求太频繁，延迟后再试 |
+
+错误体包含 `error` 字段。完整请求与响应结构见 [OpenAPI](./openapi.json)。

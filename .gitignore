@@ -1,0 +1,6 @@
+.env
+.env.*
+/examples/esp32-sender/build/
+/examples/esp32-sender/sdkconfig
+/examples/esp32-sender/sdkconfig.old
+/examples/esp32-sender/main/device_config.h

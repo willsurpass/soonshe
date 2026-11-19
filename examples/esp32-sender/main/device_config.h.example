@@ -1,0 +1,8 @@
+#pragma once
+
+#define SOONSHE_API_BASE "https://soonshe.com/api/v1"
+#define SOONSHE_DEVICE_KEY ""
+#define SOONSHE_WIFI_SSID ""
+#define SOONSHE_WIFI_PASSWORD ""
+#define SOONSHE_BUTTON_GPIO 23
+#define SOONSHE_BUTTON_TEXT "设备在线 ✅"
