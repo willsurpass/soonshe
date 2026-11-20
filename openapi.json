@@ -1270,7 +1270,7 @@
             }
           }
         ],
-        "description": "使用个人账户 Key 时可省略数字账号选择器。",
+        "description": "使用个人账户 Key 时可省略数字账号选择器。independent-partial 事件包含 chat_id、client_id 和累计文本 body；最终 independent-message 事件带同一 client_id。",
         "responses": {
           "200": {
             "description": "成功",
@@ -1388,6 +1388,12 @@
                       },
                       "account_id": {
                         "type": "string"
+                      },
+                      "chat_id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 1,
+                        "description": "独立机器人与其创建者的云端会话 ID。"
                       },
                       "name": {
                         "type": "string",
@@ -1513,6 +1519,7 @@
       "put": {
         "operationId": "saveIndependentBot",
         "summary": "创建或更新独立机器人",
+        "description": "路径 ID 固定。修改对外账号 ID 后，已有好友关系、对话和机器人 API Key 继续有效。",
         "parameters": [
           {
             "name": "id",
@@ -1535,6 +1542,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 32
+                  },
+                  "account_id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9]{0,17}$",
+                    "description": "对外账号 ID，不区分大小写，与真人账号和其他独立机器人共享唯一性。新建时留空自动分配，编辑时留空保留原 ID。"
                   },
                   "remark": {
                     "type": "string",
@@ -1574,6 +1586,12 @@
                     },
                     "account_id": {
                       "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1,
+                      "description": "创建者可用于与该机器人聊天的会话 ID。"
                     },
                     "name": {
                       "type": "string",
@@ -1925,7 +1943,8 @@
                         "minimum": 1
                       },
                       "kind": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": ["independent"]
                       },
                       "account_id": {
                         "type": "string"
@@ -1936,6 +1955,9 @@
                       "remark": {
                         "type": "string",
                         "description": "已添加的机器人备注。备注为空或申请待通过时省略。"
+                      },
+                      "stream_reply": {
+                        "type": "boolean"
                       },
                       "status": {
                         "type": "string",

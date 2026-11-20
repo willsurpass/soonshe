@@ -95,13 +95,15 @@ curl --fail-with-body \
 
 模型机器人由所属个人账号使用。通过 `POST /provider-bots` 创建，或用 `PATCH /provider-bots/{id}` 更新名称、备注、请求地址、模型、提示语、服务商密钥和流式设置。`share_owner_name` 和 `share_owner_images` 默认关闭。开启后，相应的昵称或资料图片随请求发送到该模型服务商。图片需要支持图像输入的模型。
 
-独立机器人用 `PUT /web/local-bots/{id}` 创建，`id` 是客户端生成的 UUID，例如 `crypto.randomUUID()`。提交 `{"name":"我的机器人","remark":"可选备注","stream_reply":false}`。返回的 `account_id` 可以发给其他用户用于搜索。`POST /web/local-bots/{id}/key` 创建或轮换机器人的密钥，本次响应的 `key` 是用于 [独立机器人 Bot API](./bot-api.md) 的密钥。机器人运营程序使用该密钥处理申请与会话。机器人加入好友后，个人客户端用 `GET /independent-contacts` 查询关系、会话 ID、未读数和备注 `remark`。该字段在备注为空或申请待通过时省略。
+独立机器人用 `PUT /web/local-bots/{id}` 创建或编辑，`id` 是客户端生成的固定 UUID，例如 `crypto.randomUUID()`。提交 `{"name":"我的机器人","account_id":"myrobot","remark":"可选备注","stream_reply":false}`。`account_id` 支持 1–17 个英文字母或数字，不区分大小写，与真人账号和其他独立机器人共享唯一性。新建时留空会自动分配，编辑时留空会保留原 ID。返回的 `account_id` 可发给其他用户用于搜索，修改后请分享新 ID。修改对外 ID 后，机器人的 API Key、已建立的好友关系和聊天记录继续有效。
+
+`POST /web/local-bots/{id}/key` 创建或轮换机器人的密钥，返回的 `key` 用于 [独立机器人 Bot API](./bot-api.md)。创建者自动获得一个会话，其数字编号 `chat_id` 由保存接口和 `GET /web/bot-status` 返回。创建者可以通过 `/independent-contacts/{chat_id}/messages` 与机器人对话。其他用户发出好友申请，机器人运营程序使用该密钥处理申请与会话。个人客户端用 `GET /independent-contacts` 查询关系、会话 ID、`kind: "independent"`、未读数和备注 `remark`。备注为空或申请待通过时会省略 `remark`。
 
 独立和模型机器人的图片均可通过 `/bot-images/{botType}/{id}/{kind}` 读取、上传或移除。所属账号上传时，模型机器人用 `provider` 和模型机器人 ID，独立机器人用 `local` 和创建时的 UUID。`kind` 为 `avatar` 或 `cover`，PUT 请求体为图片字节，接受 PNG、JPEG、WebP 或 GIF，正方形且单张至多 2 MB。已添加的用户用 `independent` 和会话 ID 只读查询。
 
 ### 增量同步
 
-自定义客户端能通过带 `Authorization` 请求头的流式请求读取 `GET /web/events`。事件 `friend-message`、`provider-turn`、`local-bot-message` 和 `independent-message` 只包含对应的新记录。断线重连后可用消息接口的游标补齐记录。
+自定义客户端能通过带 `Authorization` 请求头的流式请求读取 `GET /web/events`。事件 `friend-message`、`provider-turn`、`local-bot-message` 和 `independent-message` 只包含对应的新记录。独立机器人的流式草稿通过 `independent-partial` 事件发送，包含 `chat_id`、`client_id` 和当前累计文本 `body`。同一 `client_id` 的最终消息替换草稿。断线重连后可用消息接口的游标补齐已保存的记录。
 
 ### 把讯息接到设备上
 

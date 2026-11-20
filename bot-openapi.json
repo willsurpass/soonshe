@@ -384,6 +384,10 @@
                   "client_id": {
                     "type": "string"
                   },
+                  "partial": {
+                    "type": "boolean",
+                    "description": "为 true 时提交当前累计文本并返回 202。完成时用同一 client_id 发送完整文本并省略该字段。"
+                  },
                   "time_zone": {
                     "type": "string"
                   }
@@ -434,6 +438,9 @@
                 }
               }
             }
+          },
+          "202": {
+            "description": "流式分段已处理，尚未保存为消息"
           },
           "default": {
             "description": "请求失败",
