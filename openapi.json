@@ -1037,7 +1037,7 @@
       "patch": {
         "operationId": "changeCredentials",
         "summary": "修改登录信息",
-        "description": "必须验证当前密码。换绑邮箱还需新邮箱验证码，成功后撤销该账户所有个人 API Key。",
+        "description": "必须验证当前密码。换绑邮箱还需新邮箱验证码。可同时修改昵称，保存成功后撤销该账户所有个人 API Key。只修改昵称请使用 PATCH /me。",
         "requestBody": {
           "required": true,
           "content": {
@@ -1059,6 +1059,11 @@
                   },
                   "new_password": {
                     "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
                   }
                 },
                 "required": [
@@ -1404,6 +1409,9 @@
                         "type": "string",
                         "maxLength": 80
                       },
+                      "profile_name_color": {
+                        "$ref": "#/components/schemas/BotProfileNameColor"
+                      },
                       "stream_reply": {
                         "type": "boolean"
                       },
@@ -1519,7 +1527,7 @@
       "put": {
         "operationId": "saveIndependentBot",
         "summary": "创建或更新独立机器人",
-        "description": "路径 ID 固定。修改对外账号 ID 后，已有好友关系、对话和机器人 API Key 继续有效。",
+        "description": "模型机器人和独立机器人合计每个账号最多 7 个。路径 ID 固定。修改对外账号 ID 后，已有好友关系、对话和机器人 API Key 继续有效。",
         "parameters": [
           {
             "name": "id",
@@ -1551,6 +1559,9 @@
                   "remark": {
                     "type": "string",
                     "maxLength": 80
+                  },
+                  "profile_name_color": {
+                    "$ref": "#/components/schemas/BotProfileNameColor"
                   },
                   "stream_reply": {
                     "type": "boolean"
@@ -1605,6 +1616,9 @@
                     "stream_reply": {
                       "type": "boolean"
                     },
+                    "profile_name_color": {
+                      "$ref": "#/components/schemas/BotProfileNameColor"
+                    },
                     "avatar_version": {
                       "type": "integer",
                       "format": "int64",
@@ -1631,6 +1645,16 @@
                       "minimum": 0
                     }
                   }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "机器人总数达到 7 个，或该账号 ID 已被使用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1955,6 +1979,9 @@
                       "remark": {
                         "type": "string",
                         "description": "已添加的机器人备注。备注为空或申请待通过时省略。"
+                      },
+                      "profile_name_color": {
+                        "$ref": "#/components/schemas/BotProfileNameColor"
                       },
                       "stream_reply": {
                         "type": "boolean"
@@ -2559,6 +2586,7 @@
       "post": {
         "operationId": "createProviderBot",
         "summary": "添加模型机器人",
+        "description": "模型机器人和独立机器人合计每个账号最多 7 个。",
         "tags": [
           "账户"
         ],
@@ -2569,6 +2597,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProviderBot"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前账号的机器人总数达到 7 个。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -3097,6 +3135,10 @@
         "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
         "description": "头像下方昵称和账号 ID 共用的颜色，供账号本人及已添加的好友查看。"
       },
+      "BotProfileNameColor": {
+        "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
+        "description": "机器人资料卡名称、账号 ID 或模型名称、类型共用的颜色。更新时省略会保留现有设定。通过好友申请后可读取独立机器人的颜色。"
+      },
       "ChatColors": {
         "type": "object",
         "description": "按账号同步的聊天配色。更新时仅合并提交的主题和颜色。",
@@ -3373,6 +3415,9 @@
             "format": "int64",
             "minimum": 0
           },
+          "profile_name_color": {
+            "$ref": "#/components/schemas/BotProfileNameColor"
+          },
           "endpoint": {
             "type": "string",
             "format": "uri"
@@ -3427,6 +3472,9 @@
             "default": false,
             "description": "发送模型请求时附带所有者头像与背景图，要求模型支持图像输入。"
           },
+          "profile_name_color": {
+            "$ref": "#/components/schemas/BotProfileNameColor"
+          },
           "endpoint": {
             "type": "string",
             "format": "uri",
@@ -3480,6 +3528,9 @@
             "type": "boolean",
             "default": false,
             "description": "发送模型请求时附带所有者头像与背景图，要求模型支持图像输入。"
+          },
+          "profile_name_color": {
+            "$ref": "#/components/schemas/BotProfileNameColor"
           },
           "endpoint": {
             "type": "string",

@@ -2,7 +2,7 @@
 
 这份文档用于编写以独立机器人身份运行的程序。用于定制个人客户端的接口见 [个人账户 API](account-api.md)。
 
-在官网创建或编辑独立机器人时，可自定义供其他用户搜索的账号 ID。在会话详情可以复制 ID 并创建机器人 API Key。定制客户端可用个人账户 API 的 `POST /web/local-bots/{id}/key` 创建或轮换。云端接口以 `Authorization: Bearer <机器人 API Key>` 认证，路径以 `/api/v1/bot` 开头。正式部署使用 `https://soonshe.com/api/v1/bot`，本机为 `http://127.0.0.1:8080/api/v1/bot`。机器可读版本见 [Bot OpenAPI](bot-openapi.json)。
+在官网创建或编辑独立机器人时，可自定义供其他用户搜索的账号 ID。在「编辑机器人」中可选择「复制机器人 ID」或「修改机器人 API Key」。定制客户端可用个人账户 API 的 `POST /web/local-bots/{id}/key` 创建或轮换。云端接口以 `Authorization: Bearer <机器人 API Key>` 认证，路径以 `/api/v1/bot` 开头。正式部署使用 `https://soonshe.com/api/v1/bot`，本机为 `http://127.0.0.1:8080/api/v1/bot`。机器可读版本见 [Bot OpenAPI](bot-openapi.json)。
 
 ## 接受好友并聊天
 

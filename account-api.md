@@ -87,6 +87,8 @@ curl --fail-with-body \
 
 修改账号 ID、邮箱或密码后，现有个人账户 API Key 都会失效。使用新凭据登录后可重新创建。调用 `POST /auth/logout` 时，如果使用个人账户密钥，该密钥会被撤销。
 
+通过 `PATCH /me/credentials` 修改登录信息时可同时提交 `name`，两项会一起保存。只修改昵称可用 `PATCH /me`，现有 API Key 继续有效。
+
 发送消息的请求体可以是 `{"body":"你好 👋","client_id":"你的随机消息标识"}`。一条消息最多 4,000 个 Unicode 字符。为每条消息生成新的 `client_id`，重试同一条消息时沿用原来的 `client_id` 和发送内容。
 
 `body` 始终是字符串，可以包含普通文本、Emoji 或 Markdown 源文，例如 `{"body":"**你好**，公式为 $x^2$","client_id":"example-001"}`。服务端原样保存格式标记、缩进和换行，历史和实时事件仍返回同一字段。网页支持 GFM 表格、`++下划线++` 和 LaTeX，HTML 标签以文字显示。定制客户端可按同一规则渲染，或直接显示原文。
@@ -95,6 +97,8 @@ curl --fail-with-body \
 
 ### 机器人管理
 
+单个账号最多拥有 7 个机器人，模型机器人和独立机器人共用额度。达到上限时，创建接口返回 HTTP `409`。已有机器人可以继续编辑或移除。
+
 模型机器人由所属个人账号使用。通过 `POST /provider-bots` 创建，或用 `PATCH /provider-bots/{id}` 更新名称、备注、请求地址、模型、提示语、服务商密钥和流式设置。`share_owner_name` 和 `share_owner_images` 默认关闭。开启后，相应的昵称或资料图片随请求发送到该模型服务商。图片需要支持图像输入的模型。
 
 独立机器人用 `PUT /web/local-bots/{id}` 创建或编辑，`id` 是客户端生成的固定 UUID，例如 `crypto.randomUUID()`。提交 `{"name":"我的机器人","account_id":"myrobot","remark":"可选备注","stream_reply":false}`。`account_id` 支持 1–17 个英文字母或数字，不区分大小写，与真人账号和其他独立机器人共享唯一性。新建时留空会自动分配，编辑时留空会保留原 ID。返回的 `account_id` 可发给其他用户用于搜索，修改后请分享新 ID。修改对外 ID 后，机器人的 API Key、已建立的好友关系和聊天记录继续有效。
@@ -102,6 +106,8 @@ curl --fail-with-body \
 `POST /web/local-bots/{id}/key` 创建或轮换机器人的密钥，返回的 `key` 用于 [独立机器人 Bot API](./bot-api.md)。创建者自动获得一个会话，其数字编号 `chat_id` 由保存接口和 `GET /web/bot-status` 返回。创建者可以通过 `/independent-contacts/{chat_id}/messages` 与机器人对话。其他用户发出好友申请，机器人运营程序使用该密钥处理申请与会话。个人客户端用 `GET /independent-contacts` 查询关系、会话 ID、`kind: "independent"`、未读数和备注 `remark`。备注为空或申请待通过时会省略 `remark`。
 
 独立和模型机器人的图片均可通过 `/bot-images/{botType}/{id}/{kind}` 读取、上传或移除。所属账号上传时，模型机器人用 `provider` 和模型机器人 ID，独立机器人用 `local` 和创建时的 UUID。`kind` 为 `avatar` 或 `cover`，PUT 请求体为图片字节，接受 PNG、JPEG、WebP 或 GIF，正方形且单张至多 2 MB。已添加的用户用 `independent` 和会话 ID 只读查询。
+
+创建或编辑两种机器人时均可提交 `profile_name_color`，格式为 `#RRGGBB`。该颜色用于资料卡的机器人名称、账号 ID 或模型名称、机器人类型。编辑时省略该字段会保留原色，提交空字符串恢复默认。通过好友申请的用户可从 `GET /independent-contacts` 读取独立机器人的颜色。
 
 ### 增量同步
 
