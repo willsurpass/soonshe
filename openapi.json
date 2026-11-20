@@ -1360,7 +1360,7 @@
       },
       "ProfileNameColor": {
         "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
-        "description": "头像下方的昵称颜色，供账号本人及已添加的好友查看。"
+        "description": "头像下方昵称和账号 ID 共用的颜色，供账号本人及已添加的好友查看。"
       },
       "ChatColors": {
         "type": "object",

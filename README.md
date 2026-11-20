@@ -74,7 +74,7 @@ curl --fail-with-body \
 
 `chat_font_size` 是按账号同步的聊天气泡字号，单位为像素，默认 14。用 `PATCH /me` 提交 12 至 24 的整数可调整。
 
-`profile_name_color` 对应头像下方的昵称颜色。用 `PATCH /me` 提交 `#RRGGBB` 颜色或空字符串恢复默认。已添加的好友可从 `GET /contacts` 和 `GET /conversations` 读取该颜色。
+`profile_name_color` 对应头像下方昵称和账号 ID 共用的颜色。用 `PATCH /me` 提交 `#RRGGBB` 颜色或空字符串恢复默认。已添加的好友可从 `GET /contacts` 和 `GET /conversations` 读取该颜色。
 
 `GET /me` 和 `PATCH /me` 支持账号时区 `time_zone` 及后缀开关 `show_time_zone`。时区接受固定偏移量（如 `UTC+8`、`UTC-5`、`UTC+5:30`）或 IANA 名称。固定偏移量的范围为 `UTC-12` 至 `UTC+14`，空字符串表示跟随设备。官方网页把所有消息的时间换算为查看者的时区。开关默认开启。
 
