@@ -1272,9 +1272,6 @@
             "enum": ["", "system", "light", "dark"],
             "description": "按账号同步的主题。空字符串表示尚未设置，默认跟随系统。"
           },
-          "glass_settings": {
-            "$ref": "#/components/schemas/GlassSettings"
-          },
           "time_zone": {
             "type": "string",
             "maxLength": 80,
@@ -1321,9 +1318,6 @@
             "type": "string",
             "enum": ["system", "light", "dark"],
             "description": "修改账号的主题偏好。"
-          },
-          "glass_settings": {
-            "$ref": "#/components/schemas/GlassSettings"
           },
           "time_zone": {
             "type": "string",
@@ -1378,7 +1372,7 @@
           },
           "glass": {
             "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
-            "description": "会话搜索、聊天顶部和消息输入长条共用的颜色。"
+            "description": "会话搜索、聊天顶部和消息输入长条共用的实色填充。"
           },
           "search_bar": {
             "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
@@ -1402,17 +1396,6 @@
         "type": "string",
         "pattern": "^(#[0-9a-fA-F]{6})?$",
         "description": "十六进制 RGB 颜色。空字符串恢复默认。"
-      },
-      "GlassSettings": {
-        "type": "object",
-        "description": "三个玻璃长条共享的账号参数。更新时只合并提交的字段。",
-        "properties": {
-          "refraction": { "type": "number", "minimum": 0, "maximum": 100, "default": 55 },
-          "bevel": { "type": "number", "minimum": 0, "maximum": 100, "default": 94 },
-          "blur": { "type": "number", "minimum": 0, "maximum": 16, "default": 0.75 },
-          "dispersion": { "type": "number", "minimum": 0, "maximum": 6, "default": 1.2 }
-        },
-        "additionalProperties": false
       },
       "Contact": {
         "type": "object",
