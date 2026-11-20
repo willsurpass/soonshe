@@ -1933,6 +1933,10 @@
                       "name": {
                         "type": "string"
                       },
+                      "remark": {
+                        "type": "string",
+                        "description": "已添加的机器人备注。备注为空或申请待通过时省略。"
+                      },
                       "status": {
                         "type": "string",
                         "enum": [

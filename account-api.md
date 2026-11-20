@@ -95,7 +95,7 @@ curl --fail-with-body \
 
 模型机器人由所属个人账号使用。通过 `POST /provider-bots` 创建，或用 `PATCH /provider-bots/{id}` 更新名称、备注、请求地址、模型、提示语、服务商密钥和流式设置。`share_owner_name` 和 `share_owner_images` 默认关闭。开启后，相应的昵称或资料图片随请求发送到该模型服务商。图片需要支持图像输入的模型。
 
-独立机器人用 `PUT /web/local-bots/{id}` 创建，`id` 是客户端生成的 UUID，例如 `crypto.randomUUID()`。提交 `{"name":"我的机器人","remark":"可选备注","stream_reply":false}`。返回的 `account_id` 可以发给其他用户用于搜索。`POST /web/local-bots/{id}/key` 创建或轮换机器人的密钥，本次响应的 `key` 是用于 [独立机器人 Bot API](./bot-api.md) 的密钥。机器人运营程序使用该密钥处理申请与会话。机器人加入好友后，个人客户端用 `GET /independent-contacts` 查询关系、会话 ID 和未读数。
+独立机器人用 `PUT /web/local-bots/{id}` 创建，`id` 是客户端生成的 UUID，例如 `crypto.randomUUID()`。提交 `{"name":"我的机器人","remark":"可选备注","stream_reply":false}`。返回的 `account_id` 可以发给其他用户用于搜索。`POST /web/local-bots/{id}/key` 创建或轮换机器人的密钥，本次响应的 `key` 是用于 [独立机器人 Bot API](./bot-api.md) 的密钥。机器人运营程序使用该密钥处理申请与会话。机器人加入好友后，个人客户端用 `GET /independent-contacts` 查询关系、会话 ID、未读数和备注 `remark`。该字段在备注为空或申请待通过时省略。
 
 独立和模型机器人的图片均可通过 `/bot-images/{botType}/{id}/{kind}` 读取、上传或移除。所属账号上传时，模型机器人用 `provider` 和模型机器人 ID，独立机器人用 `local` 和创建时的 UUID。`kind` 为 `avatar` 或 `cover`，PUT 请求体为图片字节，接受 PNG、JPEG、WebP 或 GIF，正方形且单张至多 2 MB。已添加的用户用 `independent` 和会话 ID 只读查询。
 
