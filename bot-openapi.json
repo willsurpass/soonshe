@@ -379,7 +379,8 @@
                   "body": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 4000
+                    "maxLength": 4000,
+                    "description": "普通文本或 Markdown 源文。标记、缩进和换行原样传输。"
                   },
                   "client_id": {
                     "type": "string"

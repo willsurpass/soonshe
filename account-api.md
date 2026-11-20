@@ -89,6 +89,8 @@ curl --fail-with-body \
 
 发送消息的请求体可以是 `{"body":"你好 👋","client_id":"你的随机消息标识"}`。一条消息最多 4,000 个 Unicode 字符。为每条消息生成新的 `client_id`，重试同一条消息时沿用原来的 `client_id` 和发送内容。
 
+`body` 始终是字符串，可以包含普通文本、Emoji 或 Markdown 源文，例如 `{"body":"**你好**，公式为 $x^2$","client_id":"example-001"}`。服务端原样保存格式标记、缩进和换行，历史和实时事件仍返回同一字段。网页支持 GFM 表格、`++下划线++` 和 LaTeX，HTML 标签以文字显示。定制客户端可按同一规则渲染，或直接显示原文。
+
 模型机器人可在创建或编辑时设置 `remark` 和 `stream_reply`。`remark` 最多 80 个字，提交空字符串可恢复默认备注。开启后，给消息请求添加 `Accept: application/x-ndjson` 可逐行接收 `{"delta":"…"}`，最终接收包含 `turn` 的记录。异常中断会返回 `error`。只保存完成的回复。
 
 ### 机器人管理
