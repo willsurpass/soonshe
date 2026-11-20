@@ -64,11 +64,13 @@ curl --fail-with-body \
 
 设置 `searchable_by_id: false` 后，按账号 ID 查找或发送新好友请求会返回 404。已有好友关系及消息接口照常使用。
 
-`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。字段 `background`、`incoming`、`outgoing`、`time` 和 `date` 依次对应聊天背景、收到的气泡、发出的气泡、消息时间和居中日期。用 `PATCH /me` 更新时只提交要改的颜色，格式为 `#RRGGBB`。提交空字符串可恢复对应颜色的默认值。
+`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。字段 `background`、`incoming`、`outgoing`、`time` 和 `date` 依次对应聊天背景、收到的气泡、发出的气泡、消息时间和居中日期。`search_bar`、`header_bar` 和 `composer_bar` 分别对应会话列表的搜索长条、聊天顶部和消息输入长条。用 `PATCH /me` 更新时只提交要改的颜色，格式为 `#RRGGBB`。提交空字符串可恢复对应颜色的默认值。
 
-`GET /me` 返回账号的界面语言 `interface_language`，空字符串表示账号尚未选择，可使用设备的语言设置。用 `PATCH /me` 提交 `zh-CN` 或 `en` 可更新账号的语言。官方网页的深浅色偏好由当前浏览器保存，默认跟随系统。
+`GET /me` 返回账号的界面语言 `interface_language`，空字符串表示账号尚未选择，可使用设备的语言设置。用 `PATCH /me` 提交 `zh-CN` 或 `en` 可更新账号的语言。主题偏好 `theme_mode` 可设为 `system`、`light` 或 `dark`。空字符串表示账号尚未设置主题，有效主题默认跟随系统。
 
-`GET /me` 和 `PATCH /me` 支持账号时区 `time_zone` 及后缀开关 `show_time_zone`。时区接受固定偏移量（如 `UTC+8`、`UTC-5`、`UTC+5:30`）或 IANA 名称。固定偏移量的范围为 `UTC-12` 至 `UTC+14`，空字符串表示跟随设备。官方网页按消息记录的时区显示时间，缺少记录时用当前账号的时区。开关默认开启。
+`glass_settings` 保存三个玻璃长条共用的参数。`refraction`（折射强度）和 `bevel`（曲面边缘）取 0 至 100 的百分数，`blur`（模糊程度）取 0 至 16 像素，`dispersion`（色散）取 0 至 6 像素。`PATCH /me` 合并提交的参数，省略参数时使用已保存的值。
+
+`GET /me` 和 `PATCH /me` 支持账号时区 `time_zone` 及后缀开关 `show_time_zone`。时区接受固定偏移量（如 `UTC+8`、`UTC-5`、`UTC+5:30`）或 IANA 名称。固定偏移量的范围为 `UTC-12` 至 `UTC+14`，空字符串表示跟随设备。官方网页把所有消息的时间换算为查看者的时区。开关默认开启。
 
 直聊、模型机器人和设备发信的 `sent_at` 由服务端生成，单位是 Unix 秒。发送时可传 `time_zone` 记录本次发送使用的时区。省略时使用账号已选的时区，账号也未设置时则省略消息的时区字段。修改账号时区后，新消息使用新时区，已有消息保留发送时保存的时区。以同一个 `client_id` 重试成功发送的消息时，返回原有记录。
 

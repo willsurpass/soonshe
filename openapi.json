@@ -206,7 +206,7 @@
             }
           }
         },
-        "description": "图片格式支持 PNG、JPEG、WebP 和 GIF。每张不超过 3 MB，主页背景图须为 1:1 正方形。",
+        "description": "图片格式支持 PNG、JPEG、WebP 和 GIF。每张不超过 3 MB，头像和主页背景图均须为 1:1 正方形。",
         "parameters": [
           {
             "name": "kind",
@@ -1267,6 +1267,14 @@
             "enum": ["", "zh-CN", "en"],
             "description": "按账号同步的界面语言。空字符串表示尚未设置。"
           },
+          "theme_mode": {
+            "type": "string",
+            "enum": ["", "system", "light", "dark"],
+            "description": "按账号同步的主题。空字符串表示尚未设置，默认跟随系统。"
+          },
+          "glass_settings": {
+            "$ref": "#/components/schemas/GlassSettings"
+          },
           "time_zone": {
             "type": "string",
             "maxLength": 80,
@@ -1308,6 +1316,14 @@
             "type": "string",
             "enum": ["zh-CN", "en"],
             "description": "设置该账号的界面语言。"
+          },
+          "theme_mode": {
+            "type": "string",
+            "enum": ["system", "light", "dark"],
+            "description": "修改账号的主题偏好。"
+          },
+          "glass_settings": {
+            "$ref": "#/components/schemas/GlassSettings"
           },
           "time_zone": {
             "type": "string",
@@ -1359,6 +1375,15 @@
           },
           "date": {
             "$ref": "#/components/schemas/ChatColor"
+          },
+          "search_bar": {
+            "$ref": "#/components/schemas/ChatColor"
+          },
+          "header_bar": {
+            "$ref": "#/components/schemas/ChatColor"
+          },
+          "composer_bar": {
+            "$ref": "#/components/schemas/ChatColor"
           }
         },
         "additionalProperties": false
@@ -1367,6 +1392,17 @@
         "type": "string",
         "pattern": "^(#[0-9a-fA-F]{6})?$",
         "description": "十六进制 RGB 颜色。空字符串恢复默认。"
+      },
+      "GlassSettings": {
+        "type": "object",
+        "description": "三个玻璃长条共享的账号参数。更新时只合并提交的字段。",
+        "properties": {
+          "refraction": { "type": "number", "minimum": 0, "maximum": 100, "default": 55 },
+          "bevel": { "type": "number", "minimum": 0, "maximum": 100, "default": 94 },
+          "blur": { "type": "number", "minimum": 0, "maximum": 16, "default": 0.75 },
+          "dispersion": { "type": "number", "minimum": 0, "maximum": 6, "default": 1.2 }
+        },
+        "additionalProperties": false
       },
       "Contact": {
         "type": "object",
