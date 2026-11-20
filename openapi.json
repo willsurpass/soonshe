@@ -1272,6 +1272,12 @@
             "enum": ["", "system", "light", "dark"],
             "description": "按账号同步的主题。空字符串表示尚未设置，默认跟随系统。"
           },
+          "chat_font_size": {
+            "$ref": "#/components/schemas/ChatFontSize"
+          },
+          "profile_name_color": {
+            "$ref": "#/components/schemas/ProfileNameColor"
+          },
           "time_zone": {
             "type": "string",
             "maxLength": 80,
@@ -1319,6 +1325,12 @@
             "enum": ["system", "light", "dark"],
             "description": "修改账号的主题偏好。"
           },
+          "chat_font_size": {
+            "$ref": "#/components/schemas/ChatFontSize"
+          },
+          "profile_name_color": {
+            "$ref": "#/components/schemas/ProfileNameColor"
+          },
           "time_zone": {
             "type": "string",
             "maxLength": 80,
@@ -1338,6 +1350,17 @@
           }
         },
         "additionalProperties": false
+      },
+      "ChatFontSize": {
+        "type": "integer",
+        "minimum": 12,
+        "maximum": 24,
+        "default": 14,
+        "description": "按账号同步的聊天气泡字号，单位为像素。"
+      },
+      "ProfileNameColor": {
+        "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
+        "description": "头像下方的昵称颜色，供账号本人及已添加的好友查看。"
       },
       "ChatColors": {
         "type": "object",
@@ -1372,7 +1395,11 @@
           },
           "glass": {
             "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
-            "description": "会话搜索、聊天顶部和消息输入长条共用的实色填充。"
+            "description": "聊天顶部和消息输入长条共用的实色填充。"
+          },
+          "inbox_bar": {
+            "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
+            "description": "搜索会话长条的独立实色填充。旧配色沿用原先的共用颜色作为初始值。"
           },
           "search_bar": {
             "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
@@ -1408,6 +1435,9 @@
           "account_id": {
             "type": "string",
             "pattern": "^[a-z0-9]{1,17}$"
+          },
+          "profile_name_color": {
+            "$ref": "#/components/schemas/ProfileNameColor"
           },
           "name": {
             "type": "string"

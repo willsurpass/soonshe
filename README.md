@@ -66,11 +66,15 @@ curl --fail-with-body \
 
 设置 `searchable_by_id: false` 后，按账号 ID 查找或发送新好友请求会返回 404。已有好友关系及消息接口照常使用。
 
-`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。字段 `background`、`incoming`、`outgoing`、`time` 和 `date` 依次对应聊天背景、收到的气泡、发出的气泡、消息时间和居中日期。`glass` 对应会话搜索、聊天顶部和消息输入长条共用的实色填充。用 `PATCH /me` 更新时只提交要改的颜色，格式为 `#RRGGBB`。提交空字符串可恢复对应颜色的默认值。
+`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。字段 `background`、`incoming`、`outgoing`、`time` 和 `date` 依次对应聊天背景、收到的气泡、发出的气泡、消息时间和居中日期。`glass` 对应聊天顶部和消息输入长条共用的实色填充，`inbox_bar` 对应搜索会话长条的独立颜色。用 `PATCH /me` 更新时只提交要改的颜色，格式为 `#RRGGBB`。提交空字符串可恢复对应颜色的默认值。
 
-旧字段 `composer_bar`、`header_bar` 和 `search_bar` 是 `glass` 的兼容别名。读取和更新旧数据时，优先采用 `glass`，其次按输入长条、聊天顶部、会话搜索的顺序采用已设置的颜色。
+旧字段 `composer_bar`、`header_bar` 和 `search_bar` 是 `glass` 的兼容别名。旧配色在拆分时会把原先的共用颜色作为搜索会话长条的初始值。修改 `glass` 只会更新聊天顶部和消息输入长条，修改 `inbox_bar` 则只会更新搜索会话长条。
 
 `GET /me` 返回账号的界面语言 `interface_language`，空字符串表示账号尚未选择，可使用设备的语言设置。用 `PATCH /me` 提交 `zh-CN` 或 `en` 可更新账号的语言。主题偏好 `theme_mode` 可设为 `system`、`light` 或 `dark`。空字符串表示账号尚未设置主题，有效主题默认跟随系统。
+
+`chat_font_size` 是按账号同步的聊天气泡字号，单位为像素，默认 14。用 `PATCH /me` 提交 12 至 24 的整数可调整。
+
+`profile_name_color` 对应头像下方的昵称颜色。用 `PATCH /me` 提交 `#RRGGBB` 颜色或空字符串恢复默认。已添加的好友可从 `GET /contacts` 和 `GET /conversations` 读取该颜色。
 
 `GET /me` 和 `PATCH /me` 支持账号时区 `time_zone` 及后缀开关 `show_time_zone`。时区接受固定偏移量（如 `UTC+8`、`UTC-5`、`UTC+5:30`）或 IANA 名称。固定偏移量的范围为 `UTC-12` 至 `UTC+14`，空字符串表示跟随设备。官方网页把所有消息的时间换算为查看者的时区。开关默认开启。
 
