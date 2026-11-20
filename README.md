@@ -66,13 +66,13 @@ curl --fail-with-body \
 
 设置 `searchable_by_id: false` 后，按账号 ID 查找或发送新好友请求会返回 404。已有好友关系及消息接口照常使用。
 
-`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。字段 `background`、`incoming`、`outgoing`、`time` 和 `date` 依次对应聊天背景、收到的气泡、发出的气泡、消息时间和居中日期。`glass` 对应聊天顶部和消息输入长条共用的实色填充，`inbox_bar` 对应搜索会话长条的独立颜色。用 `PATCH /me` 更新时只提交要改的颜色，格式为 `#RRGGBB`。提交空字符串可恢复对应颜色的默认值。
+`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。`background`、`incoming`、`outgoing` 对应聊天背景和双方气泡。官方网页的「时间数据」使用 `time`，也会读取仅设有 `date` 的旧账号配色。用 `PATCH /me` 更新时可只提交要改的颜色，格式为 `#RRGGBB`，空字符串恢复默认。
 
-旧字段 `composer_bar`、`header_bar` 和 `search_bar` 是 `glass` 的兼容别名。旧配色在拆分时会把原先的共用颜色作为搜索会话长条的初始值。修改 `glass` 只会更新聊天顶部和消息输入长条，修改 `inbox_bar` 则只会更新搜索会话长条。
+`date`、`glass`、`inbox_bar` 和 `composer_bar`、`header_bar`、`search_bar` 继续支持已有客户端。官方网页使用固定的顶部、输入和会话搜索长条配色。
 
 `GET /me` 返回账号的界面语言 `interface_language`，空字符串表示账号尚未选择，可使用设备的语言设置。用 `PATCH /me` 提交 `zh-CN` 或 `en` 可更新账号的语言。主题偏好 `theme_mode` 可设为 `system`、`light` 或 `dark`。空字符串表示账号尚未设置主题，有效主题默认跟随系统。
 
-`chat_font_size` 是按账号同步的聊天气泡字号，单位为像素，默认 14。用 `PATCH /me` 提交 12 至 24 的整数可调整。
+`chat_font_size` 是按账号同步的消息字号，单位为像素，默认 14。用 `PATCH /me` 提交 12 至 24 的整数可调整。
 
 `profile_name_color` 对应头像下方昵称和账号 ID 共用的颜色。用 `PATCH /me` 提交 `#RRGGBB` 颜色或空字符串恢复默认。已添加的好友可从 `GET /contacts` 和 `GET /conversations` 读取该颜色。
 
@@ -84,7 +84,7 @@ curl --fail-with-body \
 
 发送消息的请求体可以是 `{"body":"你好 👋","client_id":"你的随机消息标识"}`。一条消息最多 4,000 个 Unicode 字符。为每条消息生成新的 `client_id`，重试同一条消息时沿用原来的 `client_id` 和发送内容。
 
-模型机器人的 `stream_reply` 可在创建或编辑时设置。开启后，给消息请求添加 `Accept: application/x-ndjson` 可逐行接收 `{"delta":"…"}`，最终接收包含 `turn` 的记录。异常中断会返回 `error`。只保存完成的回复。
+模型机器人可在创建或编辑时设置 `remark` 和 `stream_reply`。`remark` 最多 80 个字，提交空字符串可恢复默认备注。开启后，给消息请求添加 `Accept: application/x-ndjson` 可逐行接收 `{"delta":"…"}`，最终接收包含 `turn` 的记录。异常中断会返回 `error`。只保存完成的回复。
 
 ## 本机机器人 API
 
@@ -97,7 +97,7 @@ curl --fail-with-body \
 | `POST /bot/getUpdates` | `{"offset":0,"timeout":20}`，返回最多 50 条传给机器人的新讯息。后续请求用最后处理的 `update_id` 作为 offset |
 | `POST /bot/sendMessage` | `{"chat_id":"从更新取得","text":"你好","client_id":"回复的唯一标识"}`，发送文本到指定本机会话 |
 
-网页开启「流式回复」后，使用同一 `client_id` 多次调用 `sendMessage`。每个中间分段使用 `"partial":true` 和当前累计文本。最后一次请求使用 `"partial":false` 和完整文本。密钥、配置和本机对话保存在用户设备上。
+网页开启「流式回复」后，使用同一 `client_id` 多次调用 `sendMessage`。每个中间分段使用 `"partial":true` 和当前累计文本。最后一次请求使用 `"partial":false` 和完整文本。网页接收完整消息后会同步到账号，新登录的设备可以查看历史和机器人备注。网桥地址与密钥留在配置它的浏览器中，需要收发消息的设备可为已同步的机器人配置网桥。
 
 ### 把讯息接到设备上
 

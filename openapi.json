@@ -1356,7 +1356,7 @@
         "minimum": 12,
         "maximum": 24,
         "default": 14,
-        "description": "按账号同步的聊天气泡字号，单位为像素。"
+        "description": "按账号同步的消息字号，单位为像素。"
       },
       "ProfileNameColor": {
         "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
@@ -1388,18 +1388,22 @@
             "$ref": "#/components/schemas/ChatColor"
           },
           "time": {
-            "$ref": "#/components/schemas/ChatColor"
+            "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
+            "description": "官方网页的时间数据颜色，用于消息时间和居中日期。"
           },
           "date": {
-            "$ref": "#/components/schemas/ChatColor"
+            "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
+            "description": "兼容早期客户端。官方网页在未设置 time 时读取此字段。"
           },
           "glass": {
             "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
-            "description": "聊天顶部和消息输入长条共用的实色填充。"
+            "description": "旧版的聊天顶部和输入长条填充字段。官方网页使用固定配色。",
+            "deprecated": true
           },
           "inbox_bar": {
             "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
-            "description": "搜索会话长条的独立实色填充。旧配色沿用原先的共用颜色作为初始值。"
+            "description": "旧版的会话搜索长条填充字段。官方网页使用固定配色。",
+            "deprecated": true
           },
           "search_bar": {
             "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
@@ -1607,6 +1611,11 @@
           "name": {
             "type": "string"
           },
+          "remark": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "同步到账号的机器人备注。"
+          },
           "endpoint": {
             "type": "string",
             "format": "uri"
@@ -1646,6 +1655,11 @@
             "minLength": 1,
             "maxLength": 32
           },
+          "remark": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "同步到账号的机器人备注。"
+          },
           "endpoint": {
             "type": "string",
             "format": "uri",
@@ -1684,6 +1698,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 32
+          },
+          "remark": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "省略时保留原值。空字符串恢复默认备注。"
           },
           "endpoint": {
             "type": "string",
