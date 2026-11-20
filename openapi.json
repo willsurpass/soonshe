@@ -1376,14 +1376,24 @@
           "date": {
             "$ref": "#/components/schemas/ChatColor"
           },
+          "glass": {
+            "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
+            "description": "会话搜索、聊天顶部和消息输入长条共用的颜色。"
+          },
           "search_bar": {
-            "$ref": "#/components/schemas/ChatColor"
+            "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
+            "description": "glass 的兼容别名。",
+            "deprecated": true
           },
           "header_bar": {
-            "$ref": "#/components/schemas/ChatColor"
+            "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
+            "description": "glass 的兼容别名。",
+            "deprecated": true
           },
           "composer_bar": {
-            "$ref": "#/components/schemas/ChatColor"
+            "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
+            "description": "glass 的兼容别名。",
+            "deprecated": true
           }
         },
         "additionalProperties": false
