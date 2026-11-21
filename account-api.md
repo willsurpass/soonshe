@@ -81,6 +81,8 @@ curl --fail-with-body \
 
 `profile_name_color` 对应头像下方昵称和账号 ID 共用的颜色。用 `PATCH /me` 提交 `#RRGGBB` 颜色或空字符串恢复默认。已添加的好友可从 `GET /contacts` 和 `GET /conversations` 读取该颜色。
 
+使用 `PUT /me/images/{kind}` 上传个人头像或主页背景图。每个账号及其每个机器人，头像和背景图均各有每天 2 次成功上传额度，在 UTC+8 零点刷新。超额时返回 HTTP `429`。删除图片不退回当日额度。服务器只保存当前图片，更换时覆盖原图，`version` 用于刷新缓存。
+
 `GET /me` 和 `PATCH /me` 支持账号时区 `time_zone` 及后缀开关 `show_time_zone`。时区接受固定偏移量（如 `UTC+8`、`UTC-5`、`UTC+5:30`）或 IANA 名称。固定偏移量的范围为 `UTC-12` 至 `UTC+14`，空字符串表示跟随设备。官方网页把所有消息的时间换算为查看者的时区。开关默认开启。
 
 直聊、模型机器人和设备发信的 `sent_at` 由服务端生成，单位是 Unix 秒。发送时可传 `time_zone` 记录本次发送使用的时区。省略时使用账号已选的时区，账号也未设置时则省略消息的时区字段。修改账号时区后，新消息使用新时区，已有消息保留发送时保存的时区。以同一个 `client_id` 重试成功发送的消息时，返回原有记录。
@@ -105,7 +107,7 @@ curl --fail-with-body \
 
 `POST /web/local-bots/{id}/key` 创建或轮换机器人的密钥，返回的 `key` 用于 [独立机器人 Bot API](./bot-api.md)。创建者自动获得一个会话，其数字编号 `chat_id` 由保存接口和 `GET /web/bot-status` 返回。创建者可以通过 `/independent-contacts/{chat_id}/messages` 与机器人对话。其他用户发出好友申请，机器人运营程序使用该密钥处理申请与会话。个人客户端用 `GET /independent-contacts` 查询关系、会话 ID、`kind: "independent"`、未读数和备注 `remark`。备注为空或申请待通过时会省略 `remark`。
 
-独立和模型机器人的图片均可通过 `/bot-images/{botType}/{id}/{kind}` 读取、上传或移除。所属账号上传时，模型机器人用 `provider` 和模型机器人 ID，独立机器人用 `local` 和创建时的 UUID。`kind` 为 `avatar` 或 `cover`，PUT 请求体为图片字节，接受 PNG、JPEG、WebP 或 GIF，正方形且单张至多 2 MB。已添加的用户用 `independent` 和会话 ID 只读查询。
+独立和模型机器人的图片均可通过 `/bot-images/{botType}/{id}/{kind}` 读取、上传或移除。所属账号上传时，模型机器人用 `provider` 和模型机器人 ID，独立机器人用 `local` 和创建时的 UUID。`kind` 为 `avatar` 或 `cover`，PUT 请求体为图片字节，接受 PNG、JPEG、WebP 或 GIF，正方形且单张至多 2 MB。每日上传限制与个人图片相同，按机器人和图片类别独立计算。已添加的用户用 `independent` 和会话 ID 只读查询。
 
 创建或编辑两种机器人时均可提交 `profile_name_color`，格式为 `#RRGGBB`。该颜色用于资料卡的机器人名称、账号 ID 或模型名称、机器人类型。编辑时省略该字段会保留原色，提交空字符串恢复默认。通过好友申请的用户可从 `GET /independent-contacts` 读取独立机器人的颜色。
 

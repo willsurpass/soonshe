@@ -195,6 +195,16 @@
               }
             }
           },
+          "429": {
+            "description": "该图片已达当天上传上限，或上传过于频繁。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "default": {
             "description": "请求失败",
             "content": {
@@ -206,7 +216,7 @@
             }
           }
         },
-        "description": "图片格式支持 PNG、JPEG、WebP 和 GIF。每张不超过 3 MB，头像和主页背景图均须为 1:1 正方形。",
+        "description": "图片格式支持 PNG、JPEG、WebP 和 GIF。每张不超过 3 MB，头像和主页背景图均须为 1:1 正方形。头像和背景图各可成功上传 2 次，经 UTC+8 零点重置。服务器只保留当前图片。",
         "parameters": [
           {
             "name": "kind",
@@ -2429,7 +2439,7 @@
             }
           }
         ],
-        "description": "PNG、JPEG、WebP 或 GIF。图片为 1:1，单张至多 2 MB。botType 为 provider 或 local。",
+        "description": "PNG、JPEG、WebP 或 GIF。图片为 1:1，单张至多 2 MB。botType 为 provider 或 local。头像和背景图各可成功上传 2 次，经 UTC+8 零点重置。服务器只保留当前图片。",
         "responses": {
           "200": {
             "description": "成功",
@@ -2444,6 +2454,16 @@
                       "minimum": 1
                     }
                   }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "该图片已达当天上传上限，或上传过于频繁。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
