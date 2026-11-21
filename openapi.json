@@ -3222,6 +3222,9 @@
           "profile_name_color": {
             "$ref": "#/components/schemas/ProfileNameColor"
           },
+          "time_format": {
+            "$ref": "#/components/schemas/TimeFormat"
+          },
           "time_zone": {
             "type": "string",
             "maxLength": 80,
@@ -3275,6 +3278,9 @@
           "profile_name_color": {
             "$ref": "#/components/schemas/ProfileNameColor"
           },
+          "time_format": {
+            "$ref": "#/components/schemas/TimeFormat"
+          },
           "time_zone": {
             "type": "string",
             "maxLength": 80,
@@ -3294,6 +3300,12 @@
           }
         },
         "additionalProperties": false
+      },
+      "TimeFormat": {
+        "type": "string",
+        "enum": ["24h", "12h"],
+        "default": "24h",
+        "description": "按账号同步的时间格式。12 小时制使用 AM 或 PM。"
       },
       "ChatFontSize": {
         "type": "integer",
