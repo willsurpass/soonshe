@@ -123,6 +123,8 @@ curl --fail-with-body \
 
 每条模型机器人会话的首轮请求带上 soonshe 平台介绍、Markdown 格式规则及已授权的账号资料。已有历史但尚未发送当前版本初始化资料的会话，会在下一次发信时补发。服务端在成功保存该轮回复后记录初始化完成，后续轮次只发送自定义提示语、文本历史和本条消息。更换模型或请求地址、重新开启资料共享后，下一轮会重新初始化。首轮失败时可沿用 `client_id` 重试。初始化资料与用户的 `body` 和聊天历史分开。
 
+格式规则包含下划线 `++文字++`、LaTeX 上下标（如 `$H_2O$` 和 `$x^2$`）、预设及 HEX 文字颜色，以及其余已支持的 Markdown 格式。会话已经初始化时，只在下一轮补发尚未收到的新版格式规则。
+
 独立机器人用 `PUT /web/local-bots/{id}` 创建或编辑，`id` 是客户端生成的固定 UUID，例如 `crypto.randomUUID()`。提交 `{"name":"我的机器人","account_id":"myrobot","remark":"可选备注","stream_reply":false}`。`account_id` 支持 1–17 个英文字母或数字，不区分大小写，与真人账号和其他独立机器人共享唯一性。新建时留空会自动分配，编辑时留空会保留原 ID。返回的 `account_id` 可发给其他用户用于搜索，修改后请分享新 ID。修改对外 ID 后，机器人的 API Key、已建立的好友关系和聊天记录继续有效。
 
 `POST /web/local-bots/{id}/key` 创建或轮换机器人的密钥，返回的 `key` 用于 [独立机器人 Bot API](./bot-api.md)。创建者自动获得一个会话，其数字编号 `chat_id` 由保存接口和 `GET /web/bot-status` 返回。创建者可以通过 `/independent-contacts/{chat_id}/messages` 与机器人对话。其他用户发出好友申请，机器人运营程序使用该密钥处理申请与会话。个人客户端用 `GET /independent-contacts` 查询关系、会话 ID、`kind: "independent"`、未读数和备注 `remark`。备注为空或申请待通过时会省略 `remark`。

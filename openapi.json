@@ -3077,7 +3077,7 @@
             }
           }
         },
-        "description": "模型机器人启用流式回复时，发送 Accept: application/x-ndjson 可逐行接收回复。中间事件包含 delta，成功结束事件包含 turn，失败结束事件包含 error。重试已完成的 client_id 时返回 JSON。会话只在首次初始化请求中附带平台介绍、格式规则及已授权资料。旧会话如尚未初始化，会在下一轮补发一次。"
+        "description": "模型机器人启用流式回复时，发送 Accept: application/x-ndjson 可逐行接收回复。中间事件包含 delta，成功结束事件包含 turn，失败结束事件包含 error。重试已完成的 client_id 时返回 JSON。首次初始化请求附带平台介绍、格式规则及已授权资料。已初始化但尚未收到新版规则的会话，只会在下一轮补发格式规则。"
       }
     },
     "/device": {
