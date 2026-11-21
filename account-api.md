@@ -75,7 +75,7 @@ curl --fail-with-body \
 
 设置 `searchable_by_id: false` 后，按账号 ID 查找或发送新好友请求会返回 404。已有好友关系及消息接口照常使用。
 
-`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。`background`、`incoming`、`outgoing` 对应聊天背景和双方气泡。官方网页的「时间数据」使用 `time`，也会读取仅设有 `date` 的旧账号配色。用 `PATCH /me` 更新时可只提交要改的颜色，格式为 `#RRGGBB`，空字符串恢复默认。
+`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。`background`、`incoming`、`outgoing` 对应聊天背景和双方气泡。`incoming_code` 和 `outgoing_code` 分别设置对方和己方消息的代码框背景。发送前的代码预览使用己方配色。官方网页的「时间数据」使用 `time`，也会读取仅设有 `date` 的旧账号配色。用 `PATCH /me` 更新时可只提交要改的颜色，格式为 `#RRGGBB`，空字符串恢复默认。
 
 `date`、`glass`、`inbox_bar` 和 `composer_bar`、`header_bar`、`search_bar` 继续支持已有客户端。官方网页使用固定的顶部、输入和会话搜索长条配色。
 
