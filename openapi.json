@@ -504,6 +504,61 @@
         ]
       }
     },
+    "/contacts/{id}/remarks": {
+      "patch": {
+        "operationId": "updateContactRemarks",
+        "summary": "更新联系人的备注名和备注",
+        "description": "仅支持已添加的真人联系人。备注仅设置者可见。省略字段保留原值，空字符串清除该字段。",
+        "tags": [
+          "账户"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "description": "联系人的数字 ID。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactRemarks"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已保存，空字段省略",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactRemarks"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/conversations": {
       "get": {
         "operationId": "listConversations",
@@ -3388,6 +3443,22 @@
         "pattern": "^(#[0-9a-fA-F]{6})?$",
         "description": "十六进制 RGB 颜色。空字符串恢复默认。"
       },
+      "ContactRemarks": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "当前账号为此联系人设置的单行备注名。"
+          },
+          "remark": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "当前账号为此联系人设置的单行备注。"
+          }
+        },
+        "additionalProperties": false
+      },
       "Contact": {
         "type": "object",
         "properties": {
@@ -3406,6 +3477,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "alias": {
+            "$ref": "#/components/schemas/ContactRemarks/properties/alias"
+          },
+          "remark": {
+            "$ref": "#/components/schemas/ContactRemarks/properties/remark"
           },
           "online": {
             "type": "boolean"
@@ -3454,6 +3531,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "alias": {
+            "$ref": "#/components/schemas/ContactRemarks/properties/alias"
+          },
+          "remark": {
+            "$ref": "#/components/schemas/ContactRemarks/properties/remark"
           },
           "online": {
             "type": "boolean"

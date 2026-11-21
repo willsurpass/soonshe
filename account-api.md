@@ -54,6 +54,7 @@ curl --fail-with-body \
 | 显示自己的账号、昵称和隐私选项 | `GET /me`、`PATCH /me` |
 | 按账号 ID 查找和添加好友 | `GET /contacts/lookup?q=账号ID`、`POST /contacts` |
 | 查看和接受好友申请 | `GET /contacts`、`PATCH /contacts/{id}` |
+| 编辑联系人的备注名和备注 | `PATCH /contacts/{id}/remarks` |
 | 列出会话和未读数 | `GET /conversations` |
 | 加载新消息、翻旧消息或搜索 | `GET /conversations/{id}/messages`，可传 `after`、`before` 或 `q` |
 | 发文本或 Emoji | `POST /conversations/{id}/messages` |
@@ -69,6 +70,8 @@ curl --fail-with-body \
 好友的数字 `id` 用于接口路径，公开 `account_id` 用于好友搜索和发送好友请求。账户邮箱仅可从自己的 `GET /me` 读取。消息按数字 `id` 升序返回，时间戳是 Unix 秒。接收增量消息时，用最后收到的消息 ID 调用 `?after=ID`。如果连续返回满页，继续请求，直到该页少于 80 条。
 
 收到的申请显示为 `incoming`，发出的申请显示为 `outgoing`。接收方用 `PATCH /contacts/{id}` 接受后，关系变为 `friend`，双方可以发信。
+
+通过 `PATCH /contacts/{id}/remarks` 为已添加的真人联系人设置 `alias`（备注名，最多 32 字）或 `remark`（备注，最多 80 字）。两项均为单行文字，省略字段会保留原值，提交空字符串会清除对应字段。接口返回保存后的备注名和备注，空字段会省略。两项仅对设置者可见，随账号同步，可从 `GET /contacts` 和 `GET /conversations` 读取。`name` 始终是联系人的原昵称。官方网页有备注名时优先显示备注名，备注用于替代聊天顶栏的默认「好友」状态。
 
 设置 `searchable_by_id: false` 后，按账号 ID 查找或发送新好友请求会返回 404。已有好友关系及消息接口照常使用。
 
