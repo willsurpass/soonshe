@@ -3077,7 +3077,7 @@
             }
           }
         },
-        "description": "模型机器人启用流式回复时，发送 Accept: application/x-ndjson 可逐行接收回复。中间事件包含 delta，成功结束事件包含 turn，失败结束事件包含 error。重试已完成的 client_id 时返回 JSON。"
+        "description": "模型机器人启用流式回复时，发送 Accept: application/x-ndjson 可逐行接收回复。中间事件包含 delta，成功结束事件包含 turn，失败结束事件包含 error。重试已完成的 client_id 时返回 JSON。会话只在首次初始化请求中附带平台介绍、格式规则及已授权资料。旧会话如尚未初始化，会在下一轮补发一次。"
       }
     },
     "/device": {
@@ -3371,11 +3371,11 @@
       },
       "ProfileNameColor": {
         "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
-        "description": "头像下方昵称和账号 ID 共用的颜色，供账号本人及已添加的好友查看。"
+        "description": "封面头像下方显示名称的颜色，供账号本人及已添加的好友查看。"
       },
       "BotProfileNameColor": {
         "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
-        "description": "机器人资料卡名称、账号 ID 或模型名称、类型共用的颜色。更新时省略会保留现有设定。通过好友申请后可读取独立机器人的颜色。"
+        "description": "封面头像下方机器人名称的颜色。更新时省略会保留现有设定。通过好友申请后可读取独立机器人的颜色。"
       },
       "ChatColors": {
         "type": "object",
@@ -3664,12 +3664,12 @@
           "share_owner_name": {
             "type": "boolean",
             "default": false,
-            "description": "发送模型请求时附带所有者昵称。"
+            "description": "在会话初始化请求中附带所有者昵称。"
           },
           "share_owner_images": {
             "type": "boolean",
             "default": false,
-            "description": "发送模型请求时附带所有者头像与背景图，要求模型支持图像输入。"
+            "description": "在会话初始化请求中附带所有者头像与背景图，要求模型支持图像输入。"
           },
           "avatar_version": {
             "type": "integer",
@@ -3731,12 +3731,12 @@
           "share_owner_name": {
             "type": "boolean",
             "default": false,
-            "description": "发送模型请求时附带所有者昵称。"
+            "description": "在会话初始化请求中附带所有者昵称。"
           },
           "share_owner_images": {
             "type": "boolean",
             "default": false,
-            "description": "发送模型请求时附带所有者头像与背景图，要求模型支持图像输入。"
+            "description": "在会话初始化请求中附带所有者头像与背景图，要求模型支持图像输入。"
           },
           "profile_name_color": {
             "$ref": "#/components/schemas/BotProfileNameColor"
@@ -3788,12 +3788,12 @@
           "share_owner_name": {
             "type": "boolean",
             "default": false,
-            "description": "发送模型请求时附带所有者昵称。"
+            "description": "在会话初始化请求中附带所有者昵称。"
           },
           "share_owner_images": {
             "type": "boolean",
             "default": false,
-            "description": "发送模型请求时附带所有者头像与背景图，要求模型支持图像输入。"
+            "description": "在会话初始化请求中附带所有者头像与背景图，要求模型支持图像输入。"
           },
           "profile_name_color": {
             "$ref": "#/components/schemas/BotProfileNameColor"

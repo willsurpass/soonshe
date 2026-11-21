@@ -83,7 +83,7 @@ curl --fail-with-body \
 
 `chat_font_size` 是按账号同步的消息字号，单位为像素，默认 14。用 `PATCH /me` 提交 12 至 24 的整数可调整。
 
-`profile_name_color` 对应头像下方昵称和账号 ID 共用的颜色。用 `PATCH /me` 提交 `#RRGGBB` 颜色或空字符串恢复默认。已添加的好友可从 `GET /contacts` 和 `GET /conversations` 读取该颜色。
+`profile_name_color` 对应封面头像下方显示名称的颜色。用 `PATCH /me` 提交 `#RRGGBB` 颜色或空字符串恢复默认。已添加的好友可从 `GET /contacts` 和 `GET /conversations` 读取该颜色。
 
 使用 `PUT /me/images/{kind}` 上传个人头像或主页背景图。每个账号及其每个机器人，头像和背景图均各有每天 2 次成功上传额度，在 UTC+8 零点刷新。超额时返回 HTTP `429`。删除图片不退回当日额度。服务器只保存当前图片，更换时覆盖原图，`version` 用于刷新缓存。
 
@@ -119,9 +119,9 @@ curl --fail-with-body \
 
 单个账号最多拥有 7 个机器人，模型机器人和独立机器人共用额度。达到上限时，创建接口返回 HTTP `409`。已有机器人可以继续编辑或移除。
 
-模型机器人由所属个人账号使用。通过 `POST /provider-bots` 创建，或用 `PATCH /provider-bots/{id}` 更新名称、备注、请求地址、模型、提示语、服务商密钥和流式设置。`share_owner_name` 和 `share_owner_images` 默认关闭。开启后，相应的昵称或资料图片随请求发送到该模型服务商。图片需要支持图像输入的模型。
+模型机器人由所属个人账号使用。通过 `POST /provider-bots` 创建，或用 `PATCH /provider-bots/{id}` 更新名称、备注、请求地址、模型、提示语、服务商密钥和流式设置。昵称、头像和背景图按 `share_owner_name` 和 `share_owner_images` 的授权范围发送，两项默认关闭。图片需要支持图像输入的模型。
 
-每个模型机器人会在第一次成功处理当前版本格式规则时，收到与自定义提示语一起发送的 Markdown 说明。更换模型或请求地址后会重新提供。涉及颜色、Markdown 和其他排版语法的请求也会带上说明。普通后续请求使用现有聊天上下文，格式说明不会写进用户的 `body` 或聊天历史。
+每条模型机器人会话的首轮请求带上 soonshe 平台介绍、Markdown 格式规则及已授权的账号资料。已有历史但尚未发送当前版本初始化资料的会话，会在下一次发信时补发。服务端在成功保存该轮回复后记录初始化完成，后续轮次只发送自定义提示语、文本历史和本条消息。更换模型或请求地址、重新开启资料共享后，下一轮会重新初始化。首轮失败时可沿用 `client_id` 重试。初始化资料与用户的 `body` 和聊天历史分开。
 
 独立机器人用 `PUT /web/local-bots/{id}` 创建或编辑，`id` 是客户端生成的固定 UUID，例如 `crypto.randomUUID()`。提交 `{"name":"我的机器人","account_id":"myrobot","remark":"可选备注","stream_reply":false}`。`account_id` 支持 1–17 个英文字母或数字，不区分大小写，与真人账号和其他独立机器人共享唯一性。新建时留空会自动分配，编辑时留空会保留原 ID。返回的 `account_id` 可发给其他用户用于搜索，修改后请分享新 ID。修改对外 ID 后，机器人的 API Key、已建立的好友关系和聊天记录继续有效。
 
@@ -129,7 +129,7 @@ curl --fail-with-body \
 
 独立和模型机器人的图片均可通过 `/bot-images/{botType}/{id}/{kind}` 读取、上传或移除。所属账号上传时，模型机器人用 `provider` 和模型机器人 ID，独立机器人用 `local` 和创建时的 UUID。`kind` 为 `avatar` 或 `cover`，PUT 请求体为图片字节，接受 PNG、JPEG、WebP 或 GIF，正方形且单张至多 2 MB。每日上传限制与个人图片相同，按机器人和图片类别独立计算。已添加的用户用 `independent` 和会话 ID 只读查询。
 
-创建或编辑两种机器人时均可提交 `profile_name_color`，格式为 `#RRGGBB`。该颜色用于资料卡的机器人名称、账号 ID 或模型名称、机器人类型。编辑时省略该字段会保留原色，提交空字符串恢复默认。通过好友申请的用户可从 `GET /independent-contacts` 读取独立机器人的颜色。
+创建或编辑两种机器人时均可提交 `profile_name_color`，格式为 `#RRGGBB`。该颜色用于封面头像下方的机器人名称。编辑时省略该字段会保留原色，提交空字符串恢复默认。通过好友申请的用户可从 `GET /independent-contacts` 读取独立机器人的颜色。
 
 ### 增量同步
 
