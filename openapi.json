@@ -1472,7 +1472,7 @@
             }
           }
         ],
-        "description": "使用个人账户 Key 时可省略数字账号选择器。independent-partial 事件包含 chat_id、client_id 和累计文本 body；最终 independent-message 事件带同一 client_id。",
+        "description": "使用个人账户 Key 时可省略数字账号选择器。independent-partial 事件包含 chat_id、client_id 和累计文本 body；最终 independent-message 事件带同一 client_id。read-state 事件通知当前账号的客户端刷新未读状态，数据为 {}。",
         "responses": {
           "200": {
             "description": "成功",

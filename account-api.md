@@ -139,6 +139,8 @@ curl --fail-with-body \
 
 自定义客户端能通过带 `Authorization` 请求头的流式请求读取 `GET /web/events`。事件 `friend-message`、`provider-turn`、`local-bot-message` 和 `independent-message` 只包含对应的新记录。独立机器人的流式草稿通过 `independent-partial` 事件发送，包含 `chat_id`、`client_id` 和当前累计文本 `body`。同一 `client_id` 的最终消息替换草稿。断线重连后可用消息接口的游标补齐已保存的记录。
 
+当前账号标记会话已读后，`read-state` 事件会通知该账号的其他在线客户端，数据为 `{}`。收到该事件时，可刷新相关会话的未读状态。
+
 ### 把讯息接到设备上
 
 设备通过 `GET /device` 核对发信账号，再调用 `POST /device/messages` 发送。使用同一个 `SOONSHE_API_KEY`。请求体里的 `recipient_account_id` 是已添加好友的账号 ID。
