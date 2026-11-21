@@ -3752,7 +3752,7 @@
           },
           "prompt": {
             "type": "string",
-            "maxLength": 4000
+            "maxLength": 1500
           },
           "api_key": {
             "type": "string",
@@ -3809,7 +3809,7 @@
           },
           "prompt": {
             "type": "string",
-            "maxLength": 4000
+            "description": "修改提示语时最多 1500 个 Unicode 字符。已有较长的提示语可提交原值保留。"
           },
           "api_key": {
             "type": "string",
