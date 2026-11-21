@@ -64,6 +64,7 @@ curl --fail-with-body \
 | 同步聊天事件、状态和机器人未读 | `GET /web/events`、`GET /web/conversation-status`、`GET /web/bot-status` |
 | 管理个人账户密钥 | `GET /tokens`、`POST /tokens`、`DELETE /tokens/{id}` |
 | 更换登录信息 | `POST /me/email-code`、`PATCH /me/credentials` |
+| 用绑定邮箱找回密码 | `POST /auth/password-reset-code`、`POST /auth/password-reset` |
 
 好友的数字 `id` 用于接口路径，公开 `account_id` 用于好友搜索和发送好友请求。账户邮箱仅可从自己的 `GET /me` 读取。消息按数字 `id` 升序返回，时间戳是 Unix 秒。接收增量消息时，用最后收到的消息 ID 调用 `?after=ID`。如果连续返回满页，继续请求，直到该页少于 80 条。
 
@@ -90,6 +91,16 @@ curl --fail-with-body \
 修改账号 ID、邮箱或密码后，现有个人账户 API Key 都会失效。使用新凭据登录后可重新创建。调用 `POST /auth/logout` 时，如果使用个人账户密钥，该密钥会被撤销。
 
 通过 `PATCH /me/credentials` 修改登录信息时可同时提交 `name`，两项会一起保存。只修改昵称可用 `PATCH /me`，现有 API Key 继续有效。
+
+昵称、账号 ID、邮箱和密码分别计算滚动额度，只计实际修改成功的记录。昵称在 24 小时内最多改 5 次，账号 ID 在 24 小时内最多改 1 次，邮箱在 120 小时内最多换绑 1 次，常规密码修改在 24 小时内最多 3 次。网页和 API 共用额度。某项达到上限时，整次更新返回 HTTP `429`，`limits` 列出已经达上限的字段和下一次可修改时间。
+
+```json
+{"error":"修改次数已达上限","limits":[{"field":"account_id","retry_at":"2026-11-22T08:15:37Z"}]}
+```
+
+`field` 为 `name`、`account_id`、`email` 或 `password`，`retry_at` 是 UTC 的 RFC 3339 时间。一般请求频率限制返回的 `429` 可能只有 `error`。
+
+登录页可通过账号 ID 和绑定邮箱找回密码。先向 `POST /auth/password-reset-code` 提交 `account_id`、`email`。语法有效的请求统一返回 `204`，匹配时向原绑定邮箱发送验证码。验证码 10 分钟内有效，每次最多验证 5 次。再向 `POST /auth/password-reset` 提交 `account_id`、`email`、`code` 和 `new_password`。重置成功返回 `204`，旧会话和个人账户 API Key 随即失效。找回密码独立于常规改密额度。
 
 发送消息的请求体可以是 `{"body":"你好 👋","client_id":"你的随机消息标识"}`。一条消息最多 4,000 个 Unicode 字符。为每条消息生成新的 `client_id`，重试同一条消息时沿用原来的 `client_id` 和发送内容。
 

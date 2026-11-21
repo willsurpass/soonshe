@@ -68,6 +68,16 @@
               }
             }
           },
+          "429": {
+            "description": "修改频率超限。滚动额度不足时，limits 提供字段和下一次可修改时间。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "default": {
             "description": "请求失败",
             "content": {
@@ -902,6 +912,118 @@
         }
       }
     },
+    "/auth/password-reset-code": {
+      "post": {
+        "operationId": "sendPasswordResetCode",
+        "summary": "请求找回密码验证码",
+        "description": "匹配账号 ID 和绑定邮箱时发送验证码。格式有效时统一返回成功状态，避免公开账号是否存在。验证码 10 分钟有效，单次最多验证 5 次。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 17,
+                    "pattern": "^[a-zA-Z0-9]+$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "account_id",
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "已接收请求"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/password-reset": {
+      "post": {
+        "operationId": "resetPassword",
+        "summary": "用绑定邮箱验证码重置密码",
+        "description": "验证码只能使用一次。成功后撤销所有登录会话和个人账户 API Key。独立于常规改密额度。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 17,
+                    "pattern": "^[a-zA-Z0-9]+$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[0-9]{8}$"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 8,
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "account_id",
+                  "email",
+                  "code",
+                  "new_password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "已重置密码"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/login": {
       "post": {
         "operationId": "login",
@@ -1090,6 +1212,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "修改频率超限。滚动额度不足时，limits 提供字段和下一次可修改时间。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -3001,6 +3133,25 @@
       "Error": {
         "type": "object",
         "properties": {
+          "limits": {
+            "type": "array",
+            "description": "修改资料达到滚动额度时返回。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": ["name", "account_id", "email", "password"]
+                },
+                "retry_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "下一次可修改该字段的 UTC 时间。"
+                }
+              },
+              "required": ["field", "retry_at"]
+            }
+          },
           "error": {
             "type": "string"
           }
