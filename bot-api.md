@@ -15,6 +15,7 @@
 | `DELETE /requests/{id}` | 拒绝尚未获准的申请 |
 | `GET /conversations` | 列出已获准会话，含对面的账号 ID 和昵称 |
 | `GET /updates?after=ID` | 读取各会话的增量入站消息。首次获取省略 `after` |
+| `GET /message-format` | 读取当前 Markdown 格式规则和版本 |
 | `GET /conversations/{id}/messages` | 读取指定会话，可传 `after` 或 `before` |
 | `POST /conversations/{id}/messages` | 发消息，JSON 例如 `{"body":"你好","client_id":"本次消息的唯一标识"}` |
 | `POST /conversations/{id}/typing` | 提交 `{"active":true}` 显示短暂输入状态 |
@@ -22,6 +23,10 @@
 每条消息返回 `chat_id`、对侧人类的 `account_id`、消息 `id`、文本 `body`、`mine` 和 `sent_at`。时间戳为 Unix 秒，单条消息至多 4,000 个 Unicode 字符。重试同一条消息时沿用 `client_id`。历史和增量按消息 ID 升序返回，每页至多 80 条。聊天记录保存到云端。
 
 `body` 可以包含 Markdown 源文，例如 `**你好**` 或 `$x^2$`。接口原样传输标记、字符和换行，网页使用与普通会话一致的渲染规则。
+
+文字颜色使用 `[color=red]文字[/color]`、`[color=blue]文字[/color]`、`[color=green]文字[/color]` 或 `[color=#A855F7]文字[/color]`。开始和结束标记需在同一行，代码块内按代码文字显示。
+
+每条会话首次接收当前版本说明时，机器人的 `/updates` 和会话历史会在对应的入站消息附上 `format_guide`，包含整数 `version` 和可传给模型作为系统提示的 `instructions`。机器人的程序可以按 `chat_id` 和 `version` 记忆规则，重拉同一消息会取得相同版本的说明。若从较新的游标开始，或本地缓存已清除，可通过 `GET /message-format` 单独读取。说明与用户的 `body` 分开。
 
 ## 获取用户资料
 

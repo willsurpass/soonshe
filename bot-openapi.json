@@ -194,6 +194,35 @@
         }
       }
     },
+    "/message-format": {
+      "get": {
+        "operationId": "getBotMessageFormat",
+        "summary": "读取讯息 Markdown 格式规则",
+        "description": "当前版本规则。首次带说明的入站消息提供 format_guide。",
+        "responses": {
+          "200": {
+            "description": "当前规则",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageFormatGuide"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/updates": {
       "get": {
         "operationId": "listBotUpdates",
@@ -242,6 +271,9 @@
                         "type": "integer",
                         "format": "int64",
                         "minimum": 0
+                      },
+                      "format_guide": {
+                        "$ref": "#/components/schemas/MessageFormatGuide"
                       },
                       "time_zone": {
                         "type": "string"
@@ -332,6 +364,9 @@
                         "type": "integer",
                         "format": "int64",
                         "minimum": 0
+                      },
+                      "format_guide": {
+                        "$ref": "#/components/schemas/MessageFormatGuide"
                       },
                       "time_zone": {
                         "type": "string"
@@ -753,6 +788,14 @@
       }
     },
     "schemas": {
+      "MessageFormatGuide": {
+        "type": "object",
+        "properties": {
+          "version": { "type": "integer", "minimum": 1 },
+          "instructions": { "type": "string" }
+        },
+        "required": ["version", "instructions"]
+      },
       "Error": {
         "type": "object",
         "properties": {

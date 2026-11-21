@@ -2330,7 +2330,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 4000,
-                    "description": "普通文本或 Markdown 源文。标记、缩进和换行原样保存。"
+                    "description": "普通文本或 Markdown 源文，支持 [color=red]文字[/color] 等行内颜色标记。标记、缩进和换行原样保存。"
                   },
                   "client_id": {
                     "type": "string"
@@ -3534,7 +3534,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4000,
-            "description": "普通文本或 Markdown 源文。标记、缩进和换行原样保存。"
+            "description": "普通文本或 Markdown 源文，支持 [color=red]文字[/color] 等行内颜色标记。标记、缩进和换行原样保存。"
           },
           "client_id": {
             "type": "string",
@@ -3802,7 +3802,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4000,
-            "description": "普通文本或 Markdown 源文。标记、缩进和换行原样保存。"
+            "description": "普通文本或 Markdown 源文，支持 [color=red]文字[/color] 等行内颜色标记。标记、缩进和换行原样保存。"
           },
           "client_id": {
             "type": "string",
