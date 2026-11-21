@@ -3402,14 +3402,6 @@
           "outgoing": {
             "$ref": "#/components/schemas/ChatColor"
           },
-          "incoming_code": {
-            "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
-            "description": "对方消息的代码框背景。"
-          },
-          "outgoing_code": {
-            "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
-            "description": "己方消息与发送前预览的代码框背景。"
-          },
           "time": {
             "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
             "description": "官方网页的时间数据颜色，用于消息时间和居中日期。"
