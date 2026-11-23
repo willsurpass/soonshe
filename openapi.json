@@ -3,7 +3,7 @@
   "info": {
     "title": "讯息 soonshe API",
     "version": "1.0.0",
-    "description": "自定义客户端和嵌入式设备可使用同一把 API Key。个人账户 API Key 与官方网页会话具备同等的账户权限。独立机器人密钥使用另一份 Bot OpenAPI。"
+    "description": "自定义客户端和嵌入式设备可使用同一把 API Key。账号 ID、邮箱、密码和邮箱验证码由官方网页管理。定制客户端通过个人账户 API Key 接入。独立机器人密钥使用另一份 Bot OpenAPI。"
   },
   "servers": [
     {
@@ -899,8 +899,20 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "请求不来自官方网页",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-official-web-only": true,
+        "description": "仅官方网页端。"
       }
     },
     "/auth/register": {
@@ -963,15 +975,27 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "请求不来自官方网页",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-official-web-only": true,
+        "description": "仅官方网页端。"
       }
     },
     "/auth/password-reset-code": {
       "post": {
         "operationId": "sendPasswordResetCode",
         "summary": "请求找回密码验证码",
-        "description": "匹配账号 ID 和绑定邮箱时发送验证码。格式有效时统一返回成功状态，避免公开账号是否存在。验证码 10 分钟有效，单次最多验证 5 次。",
+        "description": "仅官方网页端。匹配账号 ID 和绑定邮箱时发送验证码。格式有效时统一返回成功状态，避免公开账号是否存在。验证码 10 分钟有效，单次最多验证 5 次。",
         "security": [],
         "requestBody": {
           "required": true,
@@ -1013,15 +1037,26 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "请求不来自官方网页",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-official-web-only": true
       }
     },
     "/auth/password-reset": {
       "post": {
         "operationId": "resetPassword",
         "summary": "用绑定邮箱验证码重置密码",
-        "description": "验证码只能使用一次。成功后撤销所有登录会话和个人账户 API Key。独立于常规改密额度。",
+        "description": "仅官方网页端。验证码只能使用一次。成功后撤销所有登录会话和个人账户 API Key。独立于常规改密额度。",
         "security": [],
         "requestBody": {
           "required": true,
@@ -1075,8 +1110,19 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "请求不来自官方网页",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-official-web-only": true
       }
     },
     "/auth/login": {
@@ -1137,7 +1183,7 @@
             }
           },
           "202": {
-            "description": "已发出登录验证码",
+            "description": "要求邮箱验证。code_sent 表示本次是否发送了验证码",
             "content": {
               "application/json": {
                 "schema": {
@@ -1146,17 +1192,27 @@
                     "verification_required": {
                       "type": "boolean"
                     },
-                    "resend_after": {
-                      "type": "integer",
-                      "format": "int64",
-                      "minimum": 0
+                    "code_sent": {
+                      "type": "boolean"
                     }
                   }
                 }
               }
             }
+          },
+          "403": {
+            "description": "请求不来自官方网页",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-official-web-only": true,
+        "description": "仅官方网页端。先提交账号 ID、绑定邮箱和密码申请验证码。每次重新登录均需再提交这三项和邮箱验证码，验证成功后才建立会话。"
       }
     },
     "/auth/logout": {
@@ -1216,15 +1272,32 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "请求不来自官方网页",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-official-web-only": true,
+        "security": [
+          {
+            "officialWebSession": []
+          }
+        ],
+        "description": "仅官方网页端。"
       }
     },
     "/me/credentials": {
       "patch": {
         "operationId": "changeCredentials",
         "summary": "修改登录信息",
-        "description": "必须验证当前密码。换绑邮箱还需新邮箱验证码。可同时修改昵称，保存成功后撤销该账户所有个人 API Key。只修改昵称请使用 PATCH /me。",
+        "description": "仅官方网页端。必须验证当前密码。换绑邮箱还需新邮箱验证码。可同时修改昵称，保存成功后撤销该账户所有个人 API Key。只修改昵称请使用 PATCH /me。 独立机器人 Key 继续有效。",
         "requestBody": {
           "required": true,
           "content": {
@@ -1290,8 +1363,24 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "请求不来自官方网页",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-official-web-only": true,
+        "security": [
+          {
+            "officialWebSession": []
+          }
+        ]
       }
     },
     "/tokens": {
@@ -1724,7 +1813,7 @@
       "put": {
         "operationId": "saveIndependentBot",
         "summary": "创建或更新独立机器人",
-        "description": "模型机器人和独立机器人合计每个账号最多 7 个。路径 ID 固定。修改对外账号 ID 后，已有好友关系、对话和机器人 API Key 继续有效。",
+        "description": "创建或修改自己拥有的独立机器人。改动已有 Key 的机器人 ID 会轮换 Bot API Key，新的 key 只随这次响应返回。",
         "parameters": [
           {
             "name": "id",
@@ -1765,6 +1854,14 @@
                   },
                   "migrate": {
                     "type": "boolean"
+                  },
+                  "share_owner_name": {
+                    "type": "boolean",
+                    "description": "由主人设置，默认关闭。"
+                  },
+                  "share_owner_images": {
+                    "type": "boolean",
+                    "description": "由主人设置，默认关闭。"
                   }
                 },
                 "required": [
@@ -1840,6 +1937,19 @@
                       "type": "integer",
                       "format": "int64",
                       "minimum": 0
+                    },
+                    "share_owner_name": {
+                      "type": "boolean",
+                      "description": "由主人设置，默认关闭。"
+                    },
+                    "share_owner_images": {
+                      "type": "boolean",
+                      "description": "由主人设置，默认关闭。"
+                    },
+                    "key": {
+                      "type": "string",
+                      "format": "password",
+                      "description": "仅在更改机器人账号 ID 导致 Key 轮换时返回。"
                     }
                   }
                 }
@@ -2165,7 +2275,9 @@
                       },
                       "kind": {
                         "type": "string",
-                        "enum": ["independent"]
+                        "enum": [
+                          "independent"
+                        ]
                       },
                       "account_id": {
                         "type": "string"
@@ -2186,6 +2298,7 @@
                       "status": {
                         "type": "string",
                         "enum": [
+                          "incoming",
                           "outgoing",
                           "friend"
                         ]
@@ -2240,7 +2353,38 @@
     "/independent-contacts/{id}": {
       "delete": {
         "operationId": "removeIndependentContact",
-        "summary": "撤回申请或移除已添加的机器人",
+        "summary": "拒绝或撤回申请，或移除已添加的独立机器人",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "成功"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "acceptIndependentContact",
+        "summary": "接受独立机器人发来的申请",
         "parameters": [
           {
             "name": "id",
@@ -3173,6 +3317,11 @@
   },
   "components": {
     "securitySchemes": {
+      "officialWebSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "xunxi_session"
+      },
       "accountKey": {
         "type": "http",
         "scheme": "bearer",
@@ -3259,16 +3408,25 @@
           "login_email_verification": {
             "type": "boolean",
             "readOnly": true,
-            "description": "是否在新网页登录时验证绑定邮箱。可在官方网页设置。"
+            "description": "官方网页每次登录均使用邮箱验证，恒为 true。"
           },
           "interface_language": {
             "type": "string",
-            "enum": ["", "zh-CN", "en"],
+            "enum": [
+              "",
+              "zh-CN",
+              "en"
+            ],
             "description": "按账号同步的界面语言。空字符串表示尚未设置。"
           },
           "theme_mode": {
             "type": "string",
-            "enum": ["", "system", "light", "dark"],
+            "enum": [
+              "",
+              "system",
+              "light",
+              "dark"
+            ],
             "description": "按账号同步的主题。空字符串表示尚未设置，默认跟随系统。"
           },
           "chat_font_size": {
@@ -3303,10 +3461,15 @@
           },
           "last_chat_wallpaper": {
             "allOf": [
-              { "$ref": "#/components/schemas/ChatWallpaper" }
+              {
+                "$ref": "#/components/schemas/ChatWallpaper"
+              }
             ],
             "readOnly": true,
             "description": "账号最近启用的图案 ID。关闭壁纸后仍保留，空字符串表示账号尚无壁纸记录。"
+          },
+          "wallpaper_chat_colors": {
+            "$ref": "#/components/schemas/WallpaperChatColors"
           }
         }
       },
@@ -3329,12 +3492,19 @@
           },
           "interface_language": {
             "type": "string",
-            "enum": ["zh-CN", "en"],
+            "enum": [
+              "zh-CN",
+              "en"
+            ],
             "description": "设置该账号的界面语言。"
           },
           "theme_mode": {
             "type": "string",
-            "enum": ["system", "light", "dark"],
+            "enum": [
+              "system",
+              "light",
+              "dark"
+            ],
             "description": "修改账号的主题偏好。"
           },
           "chat_font_size": {
@@ -3365,6 +3535,9 @@
           },
           "chat_wallpaper": {
             "$ref": "#/components/schemas/ChatWallpaper"
+          },
+          "wallpaper_chat_colors": {
+            "$ref": "#/components/schemas/WallpaperChatColors"
           }
         },
         "additionalProperties": false
@@ -3394,6 +3567,52 @@
       "BotProfileNameColor": {
         "allOf": [{ "$ref": "#/components/schemas/ChatColor" }],
         "description": "封面头像下方机器人名称的颜色。更新时省略会保留现有设定。通过好友申请后可读取独立机器人的颜色。"
+      },
+      "WallpaperChatColors": {
+        "type": "object",
+        "description": "按聊天壁纸 ID 保存深浅两套配色，可逐项更新。仅接受已提供的非空壁纸 ID。",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "light": {
+              "type": "object",
+              "properties": {
+                "incoming": {
+                  "$ref": "#/components/schemas/ChatColor"
+                },
+                "outgoing": {
+                  "$ref": "#/components/schemas/ChatColor"
+                },
+                "time": {
+                  "$ref": "#/components/schemas/ChatColor"
+                },
+                "date": {
+                  "$ref": "#/components/schemas/ChatColor"
+                }
+              },
+              "additionalProperties": false
+            },
+            "dark": {
+              "type": "object",
+              "properties": {
+                "incoming": {
+                  "$ref": "#/components/schemas/ChatColor"
+                },
+                "outgoing": {
+                  "$ref": "#/components/schemas/ChatColor"
+                },
+                "time": {
+                  "$ref": "#/components/schemas/ChatColor"
+                },
+                "date": {
+                  "$ref": "#/components/schemas/ChatColor"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
       },
       "ChatColors": {
         "type": "object",

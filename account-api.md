@@ -64,18 +64,16 @@ curl --fail-with-body \
 | 收发已添加的独立机器人会话 | `GET /independent-contacts`、`/independent-contacts/{id}/messages` |
 | 同步聊天事件、状态和机器人未读 | `GET /web/events`、`GET /web/conversation-status`、`GET /web/bot-status` |
 | 管理个人账户密钥 | `GET /tokens`、`POST /tokens`、`DELETE /tokens/{id}` |
-| 更换登录信息 | `POST /me/email-code`、`PATCH /me/credentials` |
-| 用绑定邮箱找回密码 | `POST /auth/password-reset-code`、`POST /auth/password-reset` |
 
 好友的数字 `id` 用于接口路径，公开 `account_id` 用于好友搜索和发送好友请求。账户邮箱仅可从自己的 `GET /me` 读取。消息按数字 `id` 升序返回，时间戳是 Unix 秒。接收增量消息时，用最后收到的消息 ID 调用 `?after=ID`。如果连续返回满页，继续请求，直到该页少于 80 条。
 
-收到的申请显示为 `incoming`，发出的申请显示为 `outgoing`。接收方用 `PATCH /contacts/{id}` 接受后，关系变为 `friend`，双方可以发信。
+收到的申请显示为 `incoming`，发出的申请显示为 `outgoing`。接收方可接受真人申请（`PATCH /contacts/{id}`）或独立机器人申请（`PATCH /independent-contacts/{id}`）。独立机器人申请带有 `kind: "independent"`，同意后关系变为 `friend`，双方可以发信。
 
 通过 `PATCH /contacts/{id}/remarks` 为已添加的真人联系人设置 `alias`（备注名，最多 32 字）或 `remark`（备注，最多 80 字）。两项均为单行文字，省略字段会保留原值，提交空字符串会清除对应字段。接口返回保存后的备注名和备注，空字段会省略。两项仅对设置者可见，随账号同步，可从 `GET /contacts` 和 `GET /conversations` 读取。`name` 始终是联系人的原昵称。官方网页有备注名时优先显示备注名，备注用于替代聊天顶栏的默认「好友」状态。
 
 设置 `searchable_by_id: false` 后，按账号 ID 查找或发送新好友请求会返回 404。已有好友关系及消息接口照常使用。
 
-`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 分别返回深色和浅色配色。`background`、`incoming`、`outgoing` 对应聊天背景和双方气泡。代码框背景由网页主题固定。官方网页的「时间数据」使用 `time`，也会读取仅设有 `date` 的旧账号配色。用 `PATCH /me` 更新时可只提交要改的颜色，格式为 `#RRGGBB`，空字符串恢复默认。
+`GET /me` 的 `chat_colors.dark` 和 `chat_colors.light` 保存纯色模式的两套配色。`background`、`incoming`、`outgoing` 对应聊天背景和双方气泡。壁纸模式使用 `wallpaper_chat_colors`，按图案 ID 分开保存深浅两套 `incoming`、`outgoing` 和 `time`。例如用 `PATCH /me` 发送 `{"wallpaper_chat_colors":{"pattern-15":{"dark":{"incoming":"#18223A"}}}}` 只改星际深色的对方气泡。两种模式的「时间数据」使用 `time`，兼容旧 `date` 字段。颜色格式为 `#RRGGBB`，空字符串恢复对应默认。代码块背景和语法高亮由网页为每套主题匹配。
 
 `chat_wallpaper` 是当前启用的聊天壁纸，随账号同步。新注册账号默认启用 `pattern-15`（星际）。用 `PATCH /me` 传入 `pattern-15`、`pattern-16`、`pattern-19`、`pattern-26`、`pattern-27`、`pattern-28`、`pattern-31`、`pattern-32` 或 `pattern-33`。官方网页根据当前主题为同一图案应用对应的浅色或深色渐变。提交空字符串会关闭壁纸并使用 `chat_colors` 中的纯色背景。SVG 由服务域名的 `/wallpapers/{图案 ID}.svg` 提供并支持浏览器缓存。
 
@@ -97,9 +95,9 @@ curl --fail-with-body \
 
 直聊、模型机器人和设备发信的 `sent_at` 由服务端生成，单位是 Unix 秒。发送时可传 `time_zone` 记录本次发送使用的时区。省略时使用账号已选的时区，账号也未设置时则省略消息的时区字段。修改账号时区后，新消息使用新时区，已有消息保留发送时保存的时区。以同一个 `client_id` 重试成功发送的消息时，返回原有记录。
 
-修改账号 ID、邮箱或密码后，现有个人账户 API Key 都会失效。使用新凭据登录后可重新创建。调用 `POST /auth/logout` 时，如果使用个人账户密钥，该密钥会被撤销。
+自制客户端直接用 `Authorization: Bearer <个人账户 API Key>` 调用 `GET /me` 校验身份。官方网页每次重新登录要求账号 ID、绑定邮箱、密码和邮箱验证码。账号 ID、邮箱和密码也由官方网页修改，成功后撤销所有个人账户 Key，独立机器人 Key 继续有效。使用账号 Key 调用 `POST /auth/logout` 会撤销当前 Key。
 
-通过 `PATCH /me/credentials` 修改登录信息时可同时提交 `name`，两项会一起保存。只修改昵称可用 `PATCH /me`，现有 API Key 继续有效。
+官方网页修改登录信息时可同时保存昵称。定制客户端可用 `PATCH /me` 修改昵称，现有 API Key 继续有效。
 
 昵称、账号 ID、邮箱和密码分别计算滚动额度，只计实际修改成功的记录。昵称在 24 小时内最多改 5 次，账号 ID 在 24 小时内最多改 1 次，邮箱在 120 小时内最多换绑 1 次，常规密码修改在 24 小时内最多 3 次。网页和 API 共用额度。某项达到上限时，整次更新返回 HTTP `429`，`limits` 列出已经达上限的字段和下一次可修改时间。
 
@@ -131,7 +129,7 @@ curl --fail-with-body \
 
 格式规则包含下划线 `++文字++`、LaTeX 上下标（如 `$H_2O$` 和 `$x^2$`）、预设及 HEX 文字颜色，以及其余已支持的 Markdown 格式。会话已经初始化时，只在下一轮补发尚未收到的新版格式规则。
 
-独立机器人用 `PUT /web/local-bots/{id}` 创建或编辑，`id` 是客户端生成的固定 UUID，例如 `crypto.randomUUID()`。提交 `{"name":"我的机器人","account_id":"myrobot","remark":"可选备注","stream_reply":false}`。`account_id` 支持 1–17 个英文字母或数字，不区分大小写，与真人账号和其他独立机器人共享唯一性。新建时留空会自动分配，编辑时留空会保留原 ID。返回的 `account_id` 可发给其他用户用于搜索，修改后请分享新 ID。修改对外 ID 后，机器人的 API Key、已建立的好友关系和聊天记录继续有效。
+独立机器人用 `PUT /web/local-bots/{id}` 创建或编辑，`id` 是客户端生成的固定 UUID，例如 `crypto.randomUUID()`。提交 `{"name":"我的机器人","account_id":"myrobot","remark":"可选备注","stream_reply":false}`。`account_id` 支持 1–17 个英文字母或数字，不区分大小写，与真人账号和其他独立机器人共享唯一性。新建时留空会自动分配，编辑时留空会保留原 ID。若修改已有 Key 的机器人 ID，保存响应一次性返回新的 `key`，旧 Key 当即失效，已有关系和聊天记录保留。`share_owner_name` 和 `share_owner_images` 由主人授权，默认关闭。
 
 `POST /web/local-bots/{id}/key` 创建或轮换机器人的密钥，返回的 `key` 用于 [独立机器人 Bot API](./bot-api.md)。创建者自动获得一个会话，其数字编号 `chat_id` 由保存接口和 `GET /web/bot-status` 返回。创建者可以通过 `/independent-contacts/{chat_id}/messages` 与机器人对话。其他用户发出好友申请，机器人运营程序使用该密钥处理申请与会话。个人客户端用 `GET /independent-contacts` 查询关系、会话 ID、`kind: "independent"`、未读数和备注 `remark`。备注为空或申请待通过时会省略 `remark`。
 

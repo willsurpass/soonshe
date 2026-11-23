@@ -18,10 +18,337 @@
     }
   ],
   "paths": {
+    "/me": {
+      "get": {
+        "operationId": "getBotSettings",
+        "summary": "读取机器人的设置",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "independent"
+                      ]
+                    },
+                    "account_id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "remark": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "stream_reply": {
+                      "type": "boolean"
+                    },
+                    "profile_name_color": {
+                      "type": "string",
+                      "pattern": "^(#[0-9a-fA-F]{6})?$"
+                    },
+                    "avatar_version": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0
+                    },
+                    "cover_version": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateBotSettings",
+        "summary": "修改机器人昵称、备注、流式回复和名称颜色",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "remark": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "stream_reply": {
+                    "type": "boolean"
+                  },
+                  "profile_name_color": {
+                    "type": "string",
+                    "pattern": "^(#[0-9a-fA-F]{6})?$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "independent"
+                      ]
+                    },
+                    "account_id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "remark": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "stream_reply": {
+                      "type": "boolean"
+                    },
+                    "profile_name_color": {
+                      "type": "string",
+                      "pattern": "^(#[0-9a-fA-F]{6})?$"
+                    },
+                    "avatar_version": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0
+                    },
+                    "cover_version": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/images/{kind}": {
+      "get": {
+        "operationId": "getBotSelfImage",
+        "summary": "读取自己的头像或背景图",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "avatar",
+                "cover"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前图片",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putBotSelfImage",
+        "summary": "上传 2 MB 以内的正方形头像或背景图",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "avatar",
+                "cover"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/gif": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteBotSelfImage",
+        "summary": "移除自己的头像或背景图",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "avatar",
+                "cover"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "成功"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/requests": {
       "get": {
         "operationId": "listBotRequests",
-        "summary": "列出待同意的申请和申请人的账号 ID",
+        "summary": "列出收到及发出的联系人申请",
         "responses": {
           "200": {
             "description": "成功",
@@ -47,18 +374,70 @@
                         "type": "integer",
                         "format": "int64",
                         "minimum": 0
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "person",
+                          "independent"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "incoming",
+                          "outgoing",
+                          "friend"
+                        ]
                       }
                     },
                     "required": [
                       "id",
-                      "account_id",
-                      "name",
+                      "kind",
+                      "status",
                       "requested_at"
                     ]
                   }
                 }
               }
             }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBotContactRequest",
+        "summary": "向真人或独立机器人发出联系人申请",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "identifier": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "identifier"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "成功"
           },
           "default": {
             "description": "请求失败",
@@ -109,7 +488,7 @@
     "/requests/{id}": {
       "delete": {
         "operationId": "rejectBotRequest",
-        "summary": "拒绝好友申请",
+        "summary": "拒绝或撤回尚未通过的申请",
         "parameters": [
           {
             "name": "id",
@@ -142,7 +521,7 @@
     "/conversations": {
       "get": {
         "operationId": "listBotConversations",
-        "summary": "列出已获准会话和对方的账号 ID",
+        "summary": "列出联系人会话和可见的对方资料",
         "responses": {
           "200": {
             "description": "成功",
@@ -168,12 +547,27 @@
                         "type": "integer",
                         "format": "int64",
                         "minimum": 0
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "person",
+                          "independent"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "incoming",
+                          "outgoing",
+                          "friend"
+                        ]
                       }
                     },
                     "required": [
                       "id",
-                      "account_id",
-                      "name",
+                      "kind",
+                      "status",
                       "requested_at"
                     ]
                   }
@@ -259,7 +653,8 @@
                         "minimum": 1
                       },
                       "account_id": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "对方是主人时省略。"
                       },
                       "body": {
                         "type": "string"
@@ -352,7 +747,8 @@
                         "minimum": 1
                       },
                       "account_id": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "对方是主人时省略。"
                       },
                       "body": {
                         "type": "string"
@@ -454,7 +850,8 @@
                       "minimum": 1
                     },
                     "account_id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "对方是主人时省略。"
                     },
                     "body": {
                       "type": "string"
@@ -545,7 +942,7 @@
     "/owner/profile": {
       "get": {
         "operationId": "getBotOwnerProfile",
-        "summary": "读取创建者资料",
+        "summary": "读取创建者可选授权的昵称、头像和背景图",
         "responses": {
           "200": {
             "description": "成功",
@@ -557,20 +954,13 @@
                     "name": {
                       "type": "string"
                     },
-                    "account_id": {
-                      "type": "string"
-                    },
                     "avatar_path": {
                       "type": "string"
                     },
                     "cover_path": {
                       "type": "string"
                     }
-                  },
-                  "required": [
-                    "name",
-                    "account_id"
-                  ]
+                  }
                 }
               }
             }
@@ -652,7 +1042,7 @@
     "/conversations/{id}/profile": {
       "get": {
         "operationId": "getBotPeerProfile",
-        "summary": "读取已获准会话的对方资料",
+        "summary": "读取已获准会话对方公开或授权的资料",
         "parameters": [
           {
             "name": "id",
@@ -684,11 +1074,17 @@
                     },
                     "cover_path": {
                       "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "person",
+                        "independent"
+                      ]
                     }
                   },
                   "required": [
-                    "name",
-                    "account_id"
+                    "kind"
                   ]
                 }
               }
