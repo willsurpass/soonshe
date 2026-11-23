@@ -3297,6 +3297,9 @@
           },
           "chat_colors": {
             "$ref": "#/components/schemas/ChatColors"
+          },
+          "chat_wallpaper": {
+            "$ref": "#/components/schemas/ChatWallpaper"
           }
         }
       },
@@ -3352,6 +3355,9 @@
           },
           "chat_colors": {
             "$ref": "#/components/schemas/ChatColors"
+          },
+          "chat_wallpaper": {
+            "$ref": "#/components/schemas/ChatWallpaper"
           }
         },
         "additionalProperties": false
@@ -3361,6 +3367,12 @@
         "enum": ["24h", "12h"],
         "default": "24h",
         "description": "按账号同步的时间格式。12 小时制使用 AM 或 PM。"
+      },
+      "ChatWallpaper": {
+        "type": "string",
+        "enum": ["", "pattern-15", "pattern-16", "pattern-19", "pattern-26", "pattern-27", "pattern-28", "pattern-31", "pattern-32", "pattern-33"],
+        "default": "",
+        "description": "按账号同步的聊天壁纸。空字符串使用纯色背景，所选图案随当前主题使用对应的浅色或深色渐变。SVG 图案可从 /wallpapers/{图案 ID}.svg 获取。"
       },
       "ChatFontSize": {
         "type": "integer",
