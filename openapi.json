@@ -3300,6 +3300,13 @@
           },
           "chat_wallpaper": {
             "$ref": "#/components/schemas/ChatWallpaper"
+          },
+          "last_chat_wallpaper": {
+            "allOf": [
+              { "$ref": "#/components/schemas/ChatWallpaper" }
+            ],
+            "readOnly": true,
+            "description": "账号上次选中的图案 ID。关闭壁纸后仍保留，空字符串表示从未选择。"
           }
         }
       },
@@ -3372,7 +3379,7 @@
         "type": "string",
         "enum": ["", "pattern-15", "pattern-16", "pattern-19", "pattern-26", "pattern-27", "pattern-28", "pattern-31", "pattern-32", "pattern-33"],
         "default": "",
-        "description": "按账号同步的聊天壁纸。空字符串使用纯色背景，所选图案随当前主题使用对应的浅色或深色渐变。SVG 图案可从 /wallpapers/{图案 ID}.svg 获取。"
+        "description": "账号当前启用的聊天壁纸。提交空字符串会关闭壁纸并使用纯色背景。所选图案随当前主题应用浅色或深色渐变。SVG 图案可从 /wallpapers/{图案 ID}.svg 获取。"
       },
       "ChatFontSize": {
         "type": "integer",
