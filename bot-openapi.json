@@ -198,7 +198,7 @@
       "get": {
         "operationId": "getBotMessageFormat",
         "summary": "读取讯息 Markdown 格式规则",
-        "description": "当前版本规则。首次带说明的入站消息提供 format_guide。",
+        "description": "当前版本的文本格式规则和单条回复长度限制。首次带说明的入站消息提供 format_guide。",
         "responses": {
           "200": {
             "description": "当前规则",
