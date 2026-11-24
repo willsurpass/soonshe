@@ -22,6 +22,7 @@
       "get": {
         "operationId": "getBotSettings",
         "summary": "读取机器人的设置",
+        "description": "包括机器人自己的公开账号 ID、名称和两个图片版本。版本为 0 时表示未设置相应图片。",
         "responses": {
           "200": {
             "description": "成功",
