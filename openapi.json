@@ -987,8 +987,24 @@
               }
             }
           },
+          "429": {
+            "description": "同一邮箱发送间隔不足 60 秒、当日已发送 3 次或请求过于频繁。",
+            "headers": {
+              "Retry-After": {
+                "description": "达到邮箱限制时，返回可再次请求前需等待的秒数。",
+                "schema": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "请求不来自官方网页",
+            "description": "注册暂未开放，或请求不来自官方网页",
             "content": {
               "application/json": {
                 "schema": {
@@ -999,7 +1015,7 @@
           }
         },
         "x-official-web-only": true,
-        "description": "仅官方网页端。"
+        "description": "仅官方网页端。暂停注册期间返回 403。开放后同一邮箱每天最多发送 3 次，北京时间零点重置。发送间隔至少 60 秒，跨日仍生效。"
       }
     },
     "/auth/register": {
@@ -1064,7 +1080,7 @@
             }
           },
           "403": {
-            "description": "请求不来自官方网页",
+            "description": "注册暂未开放，或请求不来自官方网页",
             "content": {
               "application/json": {
                 "schema": {
@@ -1075,7 +1091,7 @@
           }
         },
         "x-official-web-only": true,
-        "description": "仅官方网页端。"
+        "description": "仅官方网页端。暂停注册期间返回 403，不发送注册验证码或创建账号。"
       }
     },
     "/auth/password-reset-code": {
