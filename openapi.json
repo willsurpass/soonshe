@@ -432,6 +432,92 @@
         "description": "真人申请由接收方通过 PATCH /contacts/{id} 接受。独立机器人通过 Bot API 接受。"
       }
     },
+    "/removed-contacts": {
+      "get": {
+        "operationId": "listRemovedContacts",
+        "summary": "列出移除我的真人和独立机器人",
+        "tags": [
+          "账户"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 1,
+                        "description": "friend 对应真人数字 ID，independent 对应机器人会话 ID。"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "friend",
+                          "independent"
+                        ]
+                      },
+                      "account_id": {
+                        "type": "string",
+                        "pattern": "^(?:[a-z0-9]{1,17}|bot_[a-z0-9]{1,13})$"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "online": {
+                        "type": "boolean"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "removed"
+                        ]
+                      },
+                      "avatar_version": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 0
+                      },
+                      "cover_version": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "account_id",
+                      "name",
+                      "online",
+                      "status",
+                      "avatar_version",
+                      "cover_version"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "仅供查看历史。再次成为好友后从列表移除。以 kind 和 id 的组合区分会话。"
+      }
+    },
     "/contacts/{id}": {
       "patch": {
         "operationId": "acceptFriendship",
@@ -471,6 +557,7 @@
       "delete": {
         "operationId": "removeFriendship",
         "summary": "移除好友或取消好友请求",
+        "description": "移除已添加的好友后，对方可通过 /removed-contacts 查看只读会话。撤回或拒绝申请不会产生记录。",
         "tags": [
           "账户"
         ],
@@ -625,7 +712,7 @@
             }
           }
         },
-        "description": "id 为好友的数字 ID。每页最多 80 条，按消息 ID 升序返回。",
+        "description": "id 为好友或将我移除的真人数字 ID。每页最多 80 条，按消息 ID 升序返回。",
         "parameters": [
           {
             "name": "id",
@@ -1561,7 +1648,7 @@
             }
           }
         ],
-        "description": "使用个人账户 Key 时可省略数字账号选择器。independent-partial 事件包含 chat_id、client_id 和累计文本 body；最终 independent-message 事件带同一 client_id。read-state 事件通知当前账号的客户端刷新未读状态，数据为 {}。",
+        "description": "使用个人账户 Key 时可省略数字账号选择器。independent-partial 事件包含 chat_id、client_id 和累计文本 body；最终 independent-message 事件带同一 client_id。contacts-changed 事件通知客户端刷新联系人和只读会话，数据为 {}。read-state 事件通知当前账号的客户端刷新未读状态，数据为 {}。",
         "responses": {
           "200": {
             "description": "成功",
@@ -2417,7 +2504,7 @@
     "/independent-contacts/{id}/messages": {
       "get": {
         "operationId": "readIndependentHistory",
-        "summary": "读取已获准的机器人聊天历史",
+        "summary": "读取已获准或机器人将我移除后的聊天历史",
         "parameters": [
           {
             "name": "id",

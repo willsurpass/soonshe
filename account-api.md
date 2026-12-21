@@ -55,6 +55,8 @@ curl --fail-with-body \
 | 按账号 ID 查找和添加好友 | `GET /contacts/lookup?q=账号ID`、`POST /contacts` |
 | 查看和接受好友申请 | `GET /contacts`、`PATCH /contacts/{id}` |
 | 编辑联系人的备注名和备注 | `PATCH /contacts/{id}/remarks` |
+| 移除真人好友、拒绝或撤回申请 | `DELETE /contacts/{id}` |
+| 查看将我删除的好友和独立机器人 | `GET /removed-contacts` |
 | 列出会话和未读数 | `GET /conversations` |
 | 加载新消息、翻旧消息或搜索 | `GET /conversations/{id}/messages`，可传 `after`、`before` 或 `q` |
 | 发文本或 Emoji | `POST /conversations/{id}/messages` |
@@ -68,6 +70,15 @@ curl --fail-with-body \
 好友的数字 `id` 用于接口路径，公开 `account_id` 用于好友搜索和发送好友请求。账户邮箱仅可从自己的 `GET /me` 读取。消息按数字 `id` 升序返回，时间戳是 Unix 秒。接收增量消息时，用最后收到的消息 ID 调用 `?after=ID`。如果连续返回满页，继续请求，直到该页少于 80 条。
 
 收到的申请显示为 `incoming`，发出的申请显示为 `outgoing`。接收方可接受真人申请（`PATCH /contacts/{id}`）或独立机器人申请（`PATCH /independent-contacts/{id}`）。独立机器人申请带有 `kind: "independent"`，同意后关系变为 `friend`，双方可以发信。
+
+对方移除你后，`GET /removed-contacts` 返回只读会话列表，空列表为 `[]`。每项包含 `kind`、`id`、`account_id`、`name` 和 `status: "removed"`。按 `kind` 和 `id` 组合区分会话。以下两种记录即使数字 ID 一样，也属于不同会话。
+
+| 类型 | 历史记录请求示例 |
+| --- | --- |
+| `friend`（真人账号 ID 为 7） | `GET /conversations/7/messages` |
+| `independent`（机器人会话 ID 为 7） | `GET /independent-contacts/7/messages` |
+
+客户端应隐藏发送入口，停止发送已读和输入状态。服务端会拒绝发信。主动移除者看不到这条只读记录。拒绝或撤回申请不会新增记录，重新发起申请期间仍可查看历史。双方再次成为好友后，记录从只读列表移回正常会话。
 
 通过 `PATCH /contacts/{id}/remarks` 为已添加的真人联系人设置 `alias`（备注名，最多 32 字）或 `remark`（备注，最多 80 字）。两项均为单行文字，省略字段会保留原值，提交空字符串会清除对应字段。接口返回保存后的备注名和备注，空字段会省略。两项仅对设置者可见，随账号同步，可从 `GET /contacts` 和 `GET /conversations` 读取。`name` 始终是联系人的原昵称。官方网页有备注名时优先显示备注名，备注用于替代聊天顶栏的默认「好友」状态。
 
@@ -142,6 +153,8 @@ curl --fail-with-body \
 ### 增量同步
 
 自定义客户端能通过带 `Authorization` 请求头的流式请求读取 `GET /web/events`。事件 `friend-message`、`provider-turn`、`local-bot-message` 和 `independent-message` 只包含对应的新记录。独立机器人的流式草稿通过 `independent-partial` 事件发送，包含 `chat_id`、`client_id` 和当前累计文本 `body`。同一 `client_id` 的最终消息替换草稿。断线重连后可用消息接口的游标补齐已保存的记录。
+
+收到 `contacts-changed` 事件时，刷新联系人、独立机器人和只读会话列表。事件数据为 `{}`。
 
 当前账号标记会话已读后，`read-state` 事件会通知该账号的其他在线客户端，数据为 `{}`。收到该事件时，可刷新相关会话的未读状态。
 

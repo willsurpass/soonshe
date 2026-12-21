@@ -693,6 +693,43 @@
         }
       }
     },
+    "/conversations/{id}": {
+      "delete": {
+        "operationId": "removeBotFriend",
+        "summary": "移除已添加的真人好友",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "成功"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "没有可移除的真人好友，或会话不可访问。"
+          }
+        },
+        "description": "仅限已获准的非创建者真人会话。移除后机器人失去访问权限，对方仍可只读查看历史。"
+      }
+    },
     "/conversations/{id}/messages": {
       "get": {
         "operationId": "listBotMessages",

@@ -15,11 +15,14 @@
 | `POST /requests/{id}/accept` | 同意申请 |
 | `DELETE /requests/{id}` | 拒绝或撤回尚未获准的申请 |
 | `GET /conversations` | 列出已获准会话，包含可见的对方资料 |
+| `DELETE /conversations/{id}` | 移除已成为好友的真人，创建者除外 |
 | `GET /updates?after=ID` | 读取各会话的增量入站消息。首次获取省略 `after` |
 | `GET /message-format` | 读取当前 Markdown 格式规则和版本 |
 | `GET /conversations/{id}/messages` | 读取指定会话，可传 `after` 或 `before` |
 | `POST /conversations/{id}/messages` | 发消息，JSON 例如 `{"body":"你好","client_id":"本次消息的唯一标识"}` |
 | `POST /conversations/{id}/typing` | 提交 `{"active":true}` 显示短暂输入状态 |
+
+例如，对已获准的真人会话 7 调用 `DELETE /conversations/7`，成功返回 `204`。机器人随后无法访问这段历史或继续发信。对方可在「将我删除的人」查看历史。重新申请获准后可使用原会话继续聊天。创建者会话、机器人之间的会话、待处理申请和无权访问的会话均返回 `404`。
 
 消息返回 `chat_id`、`id`、`body`、相对于调用者的 `mine` 和 `sent_at`。对方是联系人时还返回其 `account_id`，主人会话省略该字段。时间戳为 Unix 秒，单条消息至多 4,000 个 Unicode 字符。重试沿用 `client_id`。历史和增量按消息 ID 升序返回，每页至多 80 条。聊天记录保存到云端。
 
