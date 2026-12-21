@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 344" width="1200" height="344" fill="none">
+  <title>soonshe · 开发文档</title>
+  <desc>三个节点将个人客户端、机器人和联网设备连接到讯息。</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".48">
+      <stop stop-color="#f2f8ff"/><stop offset=".52" stop-color="#dcecff"/><stop offset="1" stop-color="#91beff"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#ecf5ff"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".3" y2="1">
+      <stop stop-color="#428eff"/><stop offset="1" stop-color="#045ae2"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.3" fill="#2862b9" opacity=".2"/>
+    </pattern>
+    <clipPath id="panel"><rect width="1200" height="344" rx="32"/></clipPath>
+    <g id="node">
+      <rect x="-45" y="-38" width="90" height="90" rx="27" fill="#276acb" opacity=".15"/>
+      <rect x="-45" y="-45" width="90" height="90" rx="27" fill="url(#glass)" stroke="white" stroke-width="2"/>
+    </g>
+  </defs>
+  <g clip-path="url(#panel)">
+    <rect width="1200" height="344" fill="url(#sky)"/>
+    <circle cx="899" cy="172" r="382" fill="url(#dots)"/>
+    <g stroke="white" stroke-width="1.5" opacity=".52">
+      <circle cx="899" cy="172" r="318"/><circle cx="899" cy="172" r="248"/><circle cx="899" cy="172" r="178"/>
+    </g>
+    <g stroke="#206dea" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 9">
+      <path d="M702 83C808 83 786 172 899 172S1002 96 1090 96M702 268C799 268 793 172 899 172"/>
+    </g>
+    <g fill="#1a70ed" stroke="#fff" stroke-width="2">
+      <circle cx="790" cy="119" r="7"/><circle cx="992" cy="136" r="7"/><circle cx="768" cy="247" r="7"/>
+    </g>
+    <g stroke="#155cc7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(702 83)">
+        <use href="#node"/><rect x="-22" y="-17" width="44" height="30" rx="5"/><path d="M-9 21H9M0 14V20"/>
+      </g>
+      <g transform="translate(1090 96)">
+        <use href="#node"/><rect x="-21" y="-11" width="42" height="30" rx="10"/><path d="M0-12V-21M-8 2V6M8 2V6M-26 1V8M26 1V8"/>
+      </g>
+      <g transform="translate(702 268)">
+        <use href="#node"/><rect x="-16" y="-16" width="32" height="32" rx="6"/><rect x="-6" y="-6" width="12" height="12" rx="2"/>
+        <path d="M-7-22V-17M7-22V-17M-7 22V17M7 22V17M-22-7H-17M-22 7H-17M22-7H17M22 7H17"/>
+      </g>
+    </g>
+    <g transform="translate(899 172)">
+      <rect x="-77" y="-65" width="154" height="154" rx="46" fill="#296cd5" opacity=".21"/>
+      <rect x="-77" y="-77" width="154" height="154" rx="46" fill="url(#blue)" stroke="#ffffff" stroke-opacity=".55" stroke-width="2"/>
+      <g transform="scale(.16) translate(-627 -650)" fill="white">
+    <path d="M961.5 347.5H610
+             C548 347.5 497 362 453.5 401
+             L337 511
+             C314 532.7 302.5 562.5 302.5 590
+             C302.5 620 315 644 338.5 659.5
+             L391 693.7
+             C405.5 703.5 424 707 442 707H604
+             L494 626.5
+             C487.5 622 487.5 616 494 611
+             L587.5 536.1
+             C601.5 524.6 620 518.5 641 518.5H827.5
+             Q835 518.5 840 511.3Z"/>
+    <path d="M619.5 602H798
+             C825 602 844 608.5 865 621
+             L907.5 647
+             C935 663.8 951 694 951 724
+             C951 755 937.5 783 917 802
+             L811.5 901.3
+             C775.5 935.2 734.5 952.5 678.5 952.5
+             L292.5 953.5 413.5 794
+             Q417 789 426 789H609
+             C629 789 644 782.5 659 771.4
+             L746.5 704
+             C752 699.5 753 694.2 747 690Z"/>
+  </g>
+    </g>
+    <g font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">
+      <text x="80" y="104" fill="#185cc3" font-size="19" font-weight="700" letter-spacing="4">DEVELOPER GUIDES</text>
+      <text x="74" y="201" fill="#102951" font-size="102" font-weight="700" letter-spacing="-5">soonshe</text>
+      <text x="81" y="257" fill="#325685" font-size="24" font-weight="500">Account API　 /　 Bot API　 /　 ESP32</text>
+    </g>
+  </g>
+</svg>

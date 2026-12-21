@@ -5,7 +5,7 @@
 ## 接上开发板
 
 1. 准备支持 Wi-Fi 的 ESP32 开发板、按钮和 2.4 GHz Wi-Fi。示例以经典 ESP32 的 GPIO23 为默认输入。按钮两端分别接 GPIO23 和 GND，程序使用内部上拉。使用其他芯片或开发板时，按引脚表换到支持内部上拉的空闲 GPIO。
-2. 在「设置 → 个人账户 API → 创建密钥」生成一把 API Key。它也可以用在你的定制客户端。
+2. [登录讯息](https://soonshe.com/login/)，在「设置 → 个人账户 API → 创建密钥」为这台设备生成一把 API Key。可先按[连接示例](../../README.md#验证第一次连接)验证密钥，再烧录设备。
 3. 激活 ESP-IDF 5.5 环境。第一次设置时，将 `main/device_config.h.example` 复制为 `main/device_config.h`。在本机填入 Wi-Fi、`SOONSHE_API_KEY`、`SOONSHE_RECIPIENT_ACCOUNT_ID` 和可访问的 HTTPS API 地址。收件人须为已添加的好友。API 地址包含 `/api/v1`，结尾省略斜杠。
 4. 在本示例目录运行构建和烧录命令。把串口路径换成自己的开发板端口。
 

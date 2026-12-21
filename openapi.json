@@ -8,7 +8,7 @@
   "servers": [
     {
       "url": "https://soonshe.com/api/v1",
-      "description": "规划中的公开地址。部署后可用。"
+      "description": "soonshe 正式服务"
     },
     {
       "url": "http://127.0.0.1:8080/api/v1",
@@ -1015,7 +1015,7 @@
           }
         },
         "x-official-web-only": true,
-        "description": "仅官方网页端。暂停注册期间返回 403。开放后同一邮箱每天最多发送 3 次，北京时间零点重置。发送间隔至少 60 秒，跨日仍生效。"
+        "description": "仅官方网页端。注册默认关闭，暂停期间返回 403。开放后同一邮箱每天最多发送 3 次，北京时间零点重置。发送间隔至少 60 秒，跨日仍生效。若未收到验证码，请检查垃圾邮件。"
       }
     },
     "/auth/register": {
@@ -1091,7 +1091,7 @@
           }
         },
         "x-official-web-only": true,
-        "description": "仅官方网页端。暂停注册期间返回 403，不发送注册验证码或创建账号。"
+        "description": "仅官方网页端。注册默认关闭，暂停期间返回 403，不发送注册验证码或创建账号。"
       }
     },
     "/auth/password-reset-code": {
