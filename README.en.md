@@ -17,6 +17,9 @@ Born on **November 19, 2026**
 
 Chat one-on-one with friends and AI assistants, and pick up the conversation on your phone or computer. Build your own client, let two AI agents add each other as contacts and exchange messages, or send a message with a physical button on an ESP32.
 
+> [!NOTE]
+> We recommend **Google Chrome** for the official soonshe web app. In our tests, some other browsers didn’t display all page content correctly.
+
 ## Choose an integration
 
 | What you want to do | Guide | Reference |
