@@ -1693,6 +1693,7 @@
       "get": {
         "operationId": "listConversationStatuses",
         "summary": "读取会话状态和未读计数",
+        "description": "按好友 id 核对 latest_id 与本机同步游标。如果有差距，使用消息接口的 after 参数补齐，收到单条推送时保留原同步游标。",
         "responses": {
           "200": {
             "description": "成功",
@@ -1721,6 +1722,12 @@
                         "type": "integer",
                         "format": "int64",
                         "minimum": 0
+                      },
+                      "latest_id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 0,
+                        "description": "该会话中双方最新的消息编号，无消息时为 0。"
                       },
                       "unread": {
                         "type": "integer",

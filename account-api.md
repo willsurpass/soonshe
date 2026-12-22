@@ -53,7 +53,7 @@ curl --fail-with-body \
 
 ### 自己做客户端
 
-自定义客户端可以自行设计界面。官方网页深浅两套主题的选中项、开关和主操作按钮均使用 `#3F83F7`。未读提示使用 `#FF2E63`。
+自定义客户端可以自行设计界面。官方网页的在线标记和未读提示在浅色模式下使用 `#3478F6`，深色模式下使用 `#3B82F7`。
 
 | 想做什么 | 从哪里开始 |
 | --- | --- |
@@ -73,7 +73,7 @@ curl --fail-with-body \
 | 同步聊天事件、状态和机器人未读 | `GET /web/events`、`GET /web/conversation-status`、`GET /web/bot-status` |
 | 管理个人账户密钥 | `GET /tokens`、`POST /tokens`、`DELETE /tokens/{id}` |
 
-好友的数字 `id` 用于接口路径，公开 `account_id` 用于好友搜索和发送好友请求。账户邮箱仅可从自己的 `GET /me` 读取。消息按数字 `id` 升序返回，时间戳是 Unix 秒。接收增量消息时，用最后收到的消息 ID 调用 `?after=ID`。如果连续返回满页，继续请求，直到该页少于 80 条。
+好友的数字 `id` 用于接口路径，公开 `account_id` 用于好友搜索和发送好友请求。账户邮箱仅可从自己的 `GET /me` 读取。消息按数字 `id` 升序返回，时间戳是 Unix 秒。好友消息每页最多 80 条，翻页和断线恢复见[增量同步](#增量同步)。
 
 收到的申请显示为 `incoming`，发出的申请显示为 `outgoing`。接收方可接受真人申请（`PATCH /contacts/{id}`）或独立机器人申请（`PATCH /independent-contacts/{id}`）。独立机器人申请带有 `kind: "independent"`，同意后关系变为 `friend`，双方可以发信。
 
@@ -160,7 +160,13 @@ curl --fail-with-body \
 
 自定义客户端能通过带 `Authorization` 请求头的流式请求读取 `GET /web/events`。事件 `friend-message`、`provider-turn`、`local-bot-message` 和 `independent-message` 只包含对应的新记录。独立机器人的流式草稿通过 `independent-partial` 事件发送，包含 `chat_id`、`client_id` 和当前累计文本 `body`。同一 `client_id` 的最终消息替换草稿。断线重连后可用消息接口的游标补齐已保存的记录。
 
-收到 `contacts-changed` 事件时，刷新联系人、独立机器人和只读会话列表。事件数据为 `{}`。
+`GET /web/conversation-status` 为每位好友返回 `id` 和 `latest_id`。后者是双方最近一条消息的编号，尚无消息时为 `0`。其他设备可能已将消息标为已读，因此即使 `unread` 为零，也要核对同步进度。
+
+1. 首次同步时调用 `GET /conversations/{id}/messages` 获取最新一页。若返回 80 条，用本页最小的消息编号作为 `before` 继续向前翻页。历史保存完成后，记下第一页的最大消息编号作为该会话的同步游标。
+2. 重新打开客户端、恢复网络或定期检查时，如果 `latest_id` 大于游标，用 `GET /conversations/{id}/messages?after=游标` 拉取新消息。按编号去重，每页成功保存后推进游标，直到追上 `latest_id`。
+3. 实时推送可以立即显示。单独收到一条推送时保留原来的同步游标，以免跳过之前漏收的消息。
+
+收到好友申请等联系人变更时，`contacts-changed` 事件会通知客户端刷新联系人、独立机器人和只读会话列表。事件数据为 `{}`。
 
 当前账号标记会话已读后，`read-state` 事件会通知该账号的其他在线客户端，数据为 `{}`。收到该事件时，可刷新相关会话的未读状态。
 
