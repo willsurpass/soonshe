@@ -173,6 +173,9 @@
               ]
             },
             "description": "头像或主页背景图。"
+          },
+          {
+            "$ref": "#/components/parameters/ImageVersion"
           }
         ]
       }
@@ -2767,6 +2770,9 @@
         "summary": "读取机器人头像或背景图",
         "parameters": [
           {
+            "$ref": "#/components/parameters/ImageVersion"
+          },
+          {
             "name": "botType",
             "in": "path",
             "required": true,
@@ -3427,6 +3433,18 @@
     }
   },
   "components": {
+    "parameters": {
+      "ImageVersion": {
+        "name": "v",
+        "in": "query",
+        "description": "填写 avatar_version 或 cover_version。版本匹配时，网页登录会话可私有缓存图片 30 天。API Key 请求不缓存。Use avatar_version or cover_version. Matching versions allow private browser caching for 30 days in a web session. API key requests use no-store.",
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1
+        }
+      }
+    },
     "securitySchemes": {
       "officialWebSession": {
         "type": "apiKey",

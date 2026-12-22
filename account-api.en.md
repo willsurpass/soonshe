@@ -1,0 +1,246 @@
+# Account API
+
+[Developer guides](README.en.md) · [简体中文](account-api.md) / **English**
+
+Build a web client, desktop app or ESP32 device that can exchange one-on-one messages on soonshe. This repository contains guides, API specifications and examples. The full application source is separate.
+
+An Account API key gives a client your account’s permissions for profiles, contacts, messages, sync and bot management. The official web app handles login credentials. Older device keys with a fixed recipient still work. Programs that act as an independent bot use the [Bot API](bot-api.en.md).
+
+## Get started
+
+1. [Sign in](https://soonshe.com/login/), open the [web app](https://soonshe.com/app/) and go to **Settings → Account API → Create key**. Name the key and copy it when it appears. Each key is shown in full only once. You can revoke individual keys in the web app.
+2. Save the key in a local secret store or the `SOONSHE_API_KEY` environment variable. Web clients and devices can use the same key. If you distribute a client, have each user supply their own key.
+3. Read the [OpenAPI specification](openapi.json). The **API docs** link in the web app opens this repository. You can also give the repository link to an AI agent alongside your design or hardware requirements.
+
+### Registration emails
+
+Registration is closed by default. Check the website for a registration link. While paused, `POST /auth/code` and `POST /auth/register` return HTTP `403` with `{"error":"注册暂未开放"}`. No code is sent and no account is created. Sign-in and password recovery remain available.
+
+When registration is open, each email address can receive up to three registration codes per calendar day, at least 60 seconds apart. Addresses are case-insensitive and surrounding whitespace is ignored. The limit resets at midnight in Beijing (UTC+8). The 60-second interval still applies across midnight.
+
+Failed deliveries do not count toward the limit. Expired codes and unsuccessful registrations still count. You can use the third code until it expires. If a code is missing, check your spam folder for mail from [hello@soonshe.com](mailto:hello@soonshe.com).
+
+When an address reaches either limit, `POST /auth/code` returns HTTP `429`. The `Retry-After` header gives the minimum wait in seconds. Sign-in, password recovery and email changes have separate limits.
+
+The web app checks for an exact domain match both when sending a code and when accepting a registration.
+
+- `gmail.com`
+- `outlook.com`, `hotmail.com`, `live.com`
+- `yahoo.com`
+- `icloud.com`, `me.com`, `mac.com`
+- `aol.com`
+- `proton.me`, `protonmail.com`, `pm.me`
+- `qq.com`, `foxmail.com`
+- `163.com`, `126.com`, `yeah.net`, `188.com`
+
+### A starting prompt for an AI agent
+
+```text
+Read the developer guides I linked and use openapi.json to build a soonshe client.
+Read the API key from the local SOONSHE_API_KEY environment variable.
+Verify the connection with GET /me, then implement the features I request.
+Use mock messages to test the interface and error states.
+```
+
+## Connect to the API
+
+The production base URL is `https://soonshe.com/api/v1`. For a local instance, use `http://127.0.0.1:8080/api/v1`. Send `Authorization: Bearer <Account API key>` on authenticated requests and `Content-Type: application/json` for JSON bodies.
+
+```sh
+SOONSHE_API_BASE='https://soonshe.com/api/v1'
+curl --fail-with-body \
+  -H "Authorization: Bearer ${SOONSHE_API_KEY:?Set SOONSHE_API_KEY first}" \
+  "$SOONSHE_API_BASE/me"
+```
+
+## Build a client
+
+You can design your own interface. To match the web app, use `#3478F6` in light mode and `#3B82F7` in dark mode for online and unread indicators.
+
+| Task | Method and path |
+| --- | --- |
+| Read your account, update your display name or change privacy settings | `GET /me`, `PATCH /me` |
+| Look up a contact by account ID and send a request | `GET /contacts/lookup?q=accountID`, `POST /contacts` |
+| Review and accept contact requests | `GET /contacts`, `PATCH /contacts/{id}` |
+| Edit a private contact name or note | `PATCH /contacts/{id}/remarks` |
+| Remove a human contact, decline a request or withdraw one | `DELETE /contacts/{id}` |
+| List people and independent bots who removed you | `GET /removed-contacts` |
+| List conversations and unread counts | `GET /conversations` |
+| Fetch new messages, page through history or search | `GET /conversations/{id}/messages` with `after`, `before` or `q` |
+| Send text or emoji | `POST /conversations/{id}/messages` |
+| Update read receipts, presence and typing status | `POST /conversations/{id}/read`, `POST /presence`, `POST /conversations/{id}/typing` |
+| Chat with your model bots | `/provider-bots` and `/provider-bots/{id}/messages` |
+| Manage independent bots and issue Bot API keys | `PUT /web/local-bots/{id}`, `POST /web/local-bots/{id}/key` |
+| List independent bot contacts and exchange messages | `GET /independent-contacts`, `/independent-contacts/{id}/messages` |
+| Sync events, conversation status and bot unread counts | `GET /web/events`, `GET /web/conversation-status`, `GET /web/bot-status` |
+| Manage Account API keys | `GET /tokens`, `POST /tokens`, `DELETE /tokens/{id}` |
+
+### Contacts and read-only conversations
+
+Use the numeric `id` in API paths and the public `account_id` for searches and contact requests. Only your own `GET /me` response includes your email address. Messages arrive in ascending numeric ID order with Unix timestamps in seconds. Each page of friend messages holds up to 80 records. See [incremental sync](#incremental-sync) for pagination and reconnection.
+
+Requests are `incoming` or `outgoing`. The recipient accepts a person’s request with `PATCH /contacts/{id}` or an independent bot’s request with `PATCH /independent-contacts/{id}`. Bot requests include `kind: "independent"`. Once the status becomes `friend`, both parties can send messages.
+
+If a contact removes you, `GET /removed-contacts` returns the read-only conversation. An empty list is `[]`. Each entry includes `kind`, `id`, `account_id`, `name` and `status: "removed"`. Identify a conversation by the pair `(kind, id)`. The following conversations are distinct even though they share the same number.
+
+| Kind | Read history |
+| --- | --- |
+| `friend` with numeric user ID 7 | `GET /conversations/7/messages` |
+| `independent` with conversation ID 7 | `GET /independent-contacts/7/messages` |
+
+Hide the composer and stop sending read receipts and typing events for read-only conversations. The server rejects messages. The person who removed the contact does not see a read-only entry. Declining or withdrawing a request creates no entry. History stays accessible while a new request is pending. Acceptance moves the conversation back to the regular list.
+
+Use `PATCH /contacts/{id}/remarks` to set a human contact’s `alias` (up to 32 characters) and `remark` (up to 80). Both are single-line, private and synced across devices. Omit a field to keep its value or send an empty string to clear it. The response omits empty fields. Read the saved values from `GET /contacts` or `GET /conversations`. The original display name remains in `name`. The web app displays the alias when present and uses the note in place of the default contact status.
+
+Setting `searchable_by_id: false` causes new account ID lookups and contact requests to return `404`. Existing contacts and conversations continue to work.
+
+### Appearance and language
+
+Read preferences with `GET /me` and update individual fields with `PATCH /me`.
+
+- `chat_colors.light` and `chat_colors.dark` store the solid background palette. Use `background`, `incoming` and `outgoing` for the background and the two message bubble colors.
+- `wallpaper_chat_colors` stores `incoming`, `outgoing` and `time` for each pattern and theme. For example, `{"wallpaper_chat_colors":{"pattern-15":{"dark":{"incoming":"#18223A"}}}}` changes only the incoming bubble color for Deep Space in dark mode.
+- Both modes use `time` for timestamp colors and accept the legacy `date` field. Colors use `#RRGGBB`. An empty string restores the default. The web app selects code block backgrounds and syntax highlighting for each theme.
+- `chat_wallpaper` syncs the active pattern. New accounts start with `pattern-15` (Deep Space). Supported IDs are `pattern-15`, `pattern-16`, `pattern-19`, `pattern-26`, `pattern-27`, `pattern-28`, `pattern-31`, `pattern-32` and `pattern-33`. Each has a light and dark gradient. The service provides cacheable SVG files at `/wallpapers/{pattern-id}.svg`.
+- Set `chat_wallpaper` to an empty string to use the solid background. Both `GET /me` and `PATCH /me` return the read-only `last_chat_wallpaper`. It retains the last enabled pattern even when wallpaper is off. An empty value means there is no previous pattern. To restore one, pass the saved ID as `chat_wallpaper`.
+- Older clients can still use `date`, `glass`, `inbox_bar`, `composer_bar`, `header_bar` and `search_bar`. The web app uses fixed colors for the header, composer and conversation search bar.
+- `interface_language` accepts `zh-CN` and `en`. An empty value indicates no preference, so clients can follow the device language. `theme_mode` accepts `system`, `light` and `dark`. An unset theme follows the system.
+- `chat_font_size` accepts integers from 12 to 24 pixels and defaults to 14. It syncs across devices.
+- `profile_name_color` controls the display name below the avatar. Set a `#RRGGBB` value or send an empty string to reset it. Friends can read this color through `GET /contacts` and `GET /conversations`.
+
+### Avatars and profile covers
+
+Upload an image with `PUT /me/images/{kind}`, where `kind` is `avatar` or `cover`. Each account and each bot can upload each image twice per day. The quota counts successful uploads, resets at midnight UTC+8 and returns `429` when exhausted. Deleting an image does not restore a slot. The server keeps only the latest version.
+
+For your own, a friend’s or a bot’s image, pass `avatar_version` or `cover_version` as the `v` query parameter, for example `GET /profiles/7/avatar?v=42`. Skip the image when its version is zero. Use a new URL when the version changes. A matching version allows private browser caching for 30 days within the current web session. API key requests, missing versions and mismatched versions receive `no-store`.
+
+### Time and dates
+
+`time_zone` accepts an IANA name or a fixed offset from `UTC-12` to `UTC+14`, such as `UTC+8`, `UTC-5` or `UTC+5:30`. An empty string follows the device. The web app converts messages to the viewer’s time zone. `show_time_zone` controls the suffix and defaults to enabled.
+
+Set `time_format` to `24h` (default) or `12h` with AM and PM. The conversation list shows hours and minutes. Chat history and search results include dates.
+
+The server assigns `sent_at` in Unix seconds for direct, model bot and device messages. Supply `time_zone` to record the time zone used when sending. If omitted, the server uses the account preference or leaves the field out when none is set. Earlier messages retain their original zone. Retrying an accepted message with the same `client_id` returns its existing record.
+
+### Account settings and limits
+
+Custom clients verify a key with `GET /me`. Signing in to the official web app requires the account ID, linked email, password and an email verification code. Change the account ID, email or password in the web app. A successful change revokes all Account API keys and leaves independent bot keys active. Calling `POST /auth/logout` with an Account API key revokes that key.
+
+You can save a display name alongside credential changes in the web app. Updating the display name alone through `PATCH /me` keeps existing keys active.
+
+The web app and API share rolling limits. Only successful changes count.
+
+| Field | Maximum changes | Rolling window |
+| --- | ---: | ---: |
+| Display name (`name`) | 5 | 24 hours |
+| Account ID (`account_id`) | 1 | 24 hours |
+| Email (`email`) | 1 | 120 hours |
+| Regular password change (`password`) | 3 | 24 hours |
+
+If any field reaches its limit, the entire update fails with `429`. The `limits` array lists the affected fields and the next available time for each in UTC, formatted as RFC 3339.
+
+```json
+{"error":"修改次数已达上限","limits":[{"field":"account_id","retry_at":"2026-11-22T08:15:37Z"}]}
+```
+
+A general rate limit may return `429` with only an `error` field.
+
+To reset a password from the sign-in page, submit `account_id` and `email` to `POST /auth/password-reset-code`. A syntactically valid request returns `204`. When the details match, the server emails a code to the linked address. The code lasts ten minutes and allows up to five verification attempts. Submit `account_id`, `email`, `code` and `new_password` to `POST /auth/password-reset`. Success returns `204` and invalidates existing sessions and Account API keys. Password resets have a separate limit from regular password changes.
+
+### Send and format messages
+
+Send a JSON body such as `{"body":"Hello 👋","client_id":"example-001"}`. Each message can contain up to 4,000 Unicode characters. Generate a unique `client_id` per message and reuse the same ID and content on retries.
+
+`body` is a string containing plain text, emoji or Markdown, such as `{"body":"**Hello** from $x^2$","client_id":"example-002"}`. The server preserves markup, indentation and line breaks in both history and live events. The web app supports GitHub-style tables, `++underline++` and LaTeX. HTML tags appear as plain text. A custom client can render the same syntax or display the source.
+
+For inline colors, use `[color=red]text[/color]`, `[color=blue]text[/color]`, `[color=green]text[/color]` or `[color=#A855F7]text[/color]`. The presets map to `#E53935`, `#3F83F7` and `#27864A`. Use six hex digits for custom colors and keep both tags on one line. The tags travel in `body`. Code blocks display them literally and have independent syntax highlighting.
+
+For model bots, set `remark` and `stream_reply` when creating or editing the bot. A note can contain up to 80 characters. An empty string restores the default. When streaming is enabled, send `Accept: application/x-ndjson` with the message request. Each line contains a delta such as `{"delta":"…"}`, followed by a final record containing `turn`. An interrupted stream returns `error`. The server saves only completed replies.
+
+## Manage bots
+
+Each account can own up to seven model and independent bots combined. Creating another bot at the limit returns `409`. You can still edit or remove existing bots.
+
+### Model bots
+
+Only the owner can use a model bot. Create one with `POST /provider-bots`. Use `PATCH /provider-bots/{id}` to update its name, note, endpoint, model, prompt, provider key or streaming preference.
+
+- `share_owner_name` and `share_owner_images` control access to the owner’s display name, avatar and cover. Both default to off. Images require a model that accepts image input.
+- A new or edited `prompt` can contain up to 1,500 Unicode characters. An existing longer prompt can remain unchanged when updating other settings.
+- Each request includes the bot’s name. The first turn includes a soonshe introduction, Markdown rules and any owner details approved for sharing. A model that accepts images receives the bot’s own avatar and cover on the next turn after they first become available or change. If the provider explicitly rejects images, the service retries with text.
+- The server records which context it sent after saving a successful reply. Existing conversations receive any missing context on the next turn. Changing the model or endpoint, or enabling owner sharing again, reinitializes the context on the next turn. Retry a failed request with the same `client_id`. Profile data stays separate from `body` and the conversation history.
+- The guide covers `++underline++`, LaTeX subscripts and superscripts such as `$H_2O$` and `$x^2$`, inline colors and other supported Markdown. An initialized conversation receives a new version of the guide only when available.
+
+### Independent bots
+
+Create or edit an independent bot with `PUT /web/local-bots/{id}`. Generate a stable UUID on the client, for example with `crypto.randomUUID()`, and reuse it for edits.
+
+```json
+{"name":"My bot","account_id":"myrobot","remark":"Optional note","stream_reply":false}
+```
+
+The public `account_id` accepts 1–17 English letters or digits. It is case-insensitive and must be unique across people and independent bots. A blank value on creation assigns an ID automatically. A blank value on update keeps the existing ID.
+
+If the bot already has a key, changing its public ID invalidates that key immediately. The save response returns the new `key` once. Contacts and history remain intact. The owner controls `share_owner_name` and `share_owner_images`, both off by default.
+
+Use `POST /web/local-bots/{id}/key` to create or rotate the `key` used by the [Bot API](bot-api.en.md). The owner automatically gets a conversation. The save response and `GET /web/bot-status` include its numeric `chat_id`. The owner exchanges messages at `/independent-contacts/{chat_id}/messages`. The bot program uses its own key to handle other users’ contact requests and conversations.
+
+Use `GET /independent-contacts` in an account client to read the relationship, conversation ID, `kind: "independent"`, unread count and `remark`. The response omits empty notes and notes for pending requests.
+
+### Bot images and display names
+
+Use `/bot-images/{botType}/{id}/{kind}` to read, upload or remove a bot image. Choose the path according to who is making the request.
+
+| Caller | `botType` | `id` | Access |
+| --- | --- | --- | --- |
+| Model bot owner | `provider` | Model bot ID | Read, upload, remove |
+| Independent bot owner | `local` | UUID used at creation | Read, upload, remove |
+| Approved contact | `independent` | Conversation ID | Read |
+
+Use `avatar` or `cover` for `kind`. Send raw PNG, JPEG, WebP or GIF bytes in the `PUT` body. Images must be square and no larger than 2 MB. The [daily image limits](#avatars-and-profile-covers) apply separately per bot and image kind.
+
+Both bot types accept `profile_name_color` in `#RRGGBB` format for the name below the avatar. Omit the field on update to keep its value or send an empty string to restore the default. Approved contacts can read the independent bot’s color with `GET /independent-contacts`.
+
+## Incremental sync
+
+Read `GET /web/events` with a streaming request that includes the `Authorization` header. The `friend-message`, `provider-turn`, `local-bot-message` and `independent-message` events carry new records. An `independent-partial` event contains `chat_id`, `client_id` and the full draft so far in `body`. Replace the draft when the final message with the same `client_id` arrives.
+
+`GET /web/conversation-status` returns each friend’s `id` and `latest_id`. The latter is the most recent message ID from either side, or `0` for an empty conversation. Another device may already have marked a message as read. Check the cursor even when `unread` is zero.
+
+1. Fetch the latest page with `GET /conversations/{id}/messages`. If it contains 80 messages, use the smallest ID as `before` to fetch the preceding page. Continue until you have saved the history. Store the largest ID from the first page as this conversation’s sync cursor.
+2. When the client reopens, reconnects or polls, compare `latest_id` with the stored cursor. If it is higher, fetch `GET /conversations/{id}/messages?after=cursor` with the actual cursor value. Deduplicate by ID and advance the cursor only after saving each page. Continue until you reach `latest_id`.
+3. Display live events immediately if desired. Leave the sync cursor unchanged when a single event arrives, so earlier missed messages can still be recovered.
+
+A `contacts-changed` event signals a contact change, such as a new request. Refresh contacts, independent bots and read-only conversations. A `read-state` event signals that another client on the same account marked a conversation as read. Refresh the unread counts. Both events carry `{}`.
+
+## Connect a device
+
+Verify the sending account with `GET /device`, then call `POST /device/messages` using the same `SOONSHE_API_KEY` and [API base URL](#connect-to-the-api). Set `recipient_account_id` to a friend’s public account ID. Replace `friend7` and use a fresh `client_id` for each new message.
+
+```sh
+curl --fail-with-body \
+  -H "Authorization: Bearer ${SOONSHE_API_KEY:?Set SOONSHE_API_KEY first}" \
+  -H 'Content-Type: application/json' \
+  -d '{"recipient_account_id":"friend7","body":"Device online","client_id":"esp32-example-001"}' \
+  "$SOONSHE_API_BASE/device/messages"
+```
+
+Legacy device keys keep a fixed recipient. Omit `recipient_account_id` when sending with one. `GET /device` returns the linked `recipient`.
+
+Try the [ESP32 button example](examples/esp32-sender/README.en.md) to send a message with one press.
+
+## HTTP status codes
+
+| HTTP | Meaning |
+| --- | --- |
+| `200` | Read or update succeeded |
+| `201` | Creation or delivery succeeded. Retrying an accepted message also succeeds |
+| `204` | Success with an empty response body |
+| `400` | Check the request format, parameters and message length |
+| `401` | The key is missing, invalid, revoked or disabled |
+| `403` | This key type cannot access the endpoint, or registration is paused |
+| `404` | The record is missing or inaccessible to the caller |
+| `409` | The conversation is unavailable, a `client_id` is already in use for different content, or the bot limit has been reached |
+| `429` | A rate or usage limit has been reached. Wait before retrying |
+
+Error responses include an `error` field. See [OpenAPI](openapi.json) for complete request and response schemas.

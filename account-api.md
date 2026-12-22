@@ -1,5 +1,7 @@
 # 个人账户 API
 
+[开发文档](README.md) · **简体中文** / [English](account-api.en.md)
+
 这是讯息 soonshe 的产品介绍与开发文档仓库，不包含项目完整源码。讯息是一款支持一对一私聊的网页版通讯服务，提供账户 API 和机器人 API。
 
 用一把 API Key 和这份文档，就可以让 AI Agent 帮你做自己的讯息客户端。网页、桌面程序和 ESP32 都可以使用同一套 HTTPS API。
@@ -105,6 +107,8 @@ curl --fail-with-body \
 `profile_name_color` 对应封面头像下方显示名称的颜色。用 `PATCH /me` 提交 `#RRGGBB` 颜色或空字符串恢复默认。已添加的好友可从 `GET /contacts` 和 `GET /conversations` 读取该颜色。
 
 使用 `PUT /me/images/{kind}` 上传个人头像或主页背景图。每个账号及其每个机器人，头像和背景图均各有每天 2 次成功上传额度，在 UTC+8 零点刷新。超额时返回 HTTP `429`。删除图片不退回当日额度。服务器只保存当前图片，更换时覆盖原图，`version` 用于刷新缓存。
+
+读取本人、好友或机器人的图片时，可把 `avatar_version` 或 `cover_version` 放在图片地址的 `v` 参数中，例如 `GET /profiles/7/avatar?v=42`。版本为 0 时不加载该图。版本变更后使用新地址。版本匹配时，浏览器可在当前登录会话下私有缓存图片 30 天。使用 API Key、未提供版本或版本不匹配时，响应仍为 `no-store`。
 
 `GET /me` 和 `PATCH /me` 支持账号时区 `time_zone` 及后缀开关 `show_time_zone`。时区接受固定偏移量（如 `UTC+8`、`UTC-5`、`UTC+5:30`）或 IANA 名称。固定偏移量的范围为 `UTC-12` 至 `UTC+14`，空字符串表示跟随设备。官方网页把所有消息的时间换算为查看者的时区。开关默认开启。
 
