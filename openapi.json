@@ -229,7 +229,7 @@
             }
           }
         },
-        "description": "图片格式支持 PNG、JPEG、WebP 和 GIF。每张不超过 3 MB，头像和主页背景图均须为 1:1 正方形。头像和背景图各可成功上传 2 次，经 UTC+8 零点重置。服务器只保留当前图片。",
+        "description": "图片格式支持 PNG、JPEG、WebP 和 GIF。每张不超过 3 MB，头像和主页背景图均须为 1:1 正方形。头像和背景图各可成功上传 2 次，经 UTC+8 零点重置。服务器只保存压缩后的当前图片，不保留上传原文件。静态头像和背景图的边长分别最多为 768 和 1,536 像素，小图不会放大。静态图片通常转为 WebP，小尺寸 PNG 可能保留 PNG 格式。动态 GIF 保留动画，最多支持 512 帧，所有帧合计不超过 3,200 万像素。客户端应按响应的 `Content-Type` 解码，并用返回的 `version` 刷新缓存。",
         "parameters": [
           {
             "name": "kind",
@@ -2886,7 +2886,7 @@
             }
           }
         ],
-        "description": "PNG、JPEG、WebP 或 GIF。图片为 1:1，单张至多 2 MB。botType 为 provider 或 local。头像和背景图各可成功上传 2 次，经 UTC+8 零点重置。服务器只保留当前图片。",
+        "description": "PNG、JPEG、WebP 或 GIF。图片为 1:1，单张至多 2 MB。botType 为 provider 或 local。头像和背景图各可成功上传 2 次，经 UTC+8 零点重置。服务器只保存压缩后的当前图片，不保留上传原文件。静态头像和背景图的边长分别最多为 768 和 1,536 像素，小图不会放大。静态图片通常转为 WebP，小尺寸 PNG 可能保留 PNG 格式。动态 GIF 保留动画，最多支持 512 帧，所有帧合计不超过 3,200 万像素。客户端应按响应的 `Content-Type` 解码，并用返回的 `version` 刷新缓存。",
         "responses": {
           "200": {
             "description": "成功",

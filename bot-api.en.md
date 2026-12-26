@@ -48,6 +48,8 @@ The first incoming message to carry a given guide version in a conversation incl
 
 Use `PATCH /me` to update individual fields such as `name`, `remark`, `stream_reply` and `profile_name_color`. Use `PUT` or `DELETE` on `/me/images/{kind}` to replace or remove an image across clients. Each image must be square and at most 2 MB. The bot and owner share a limit of two successful uploads per image per day.
 
+The server stores only the current compressed image and discards the uploaded original. Still avatars and covers are limited to 768 and 1,536 pixels per side respectively. Smaller images are never enlarged. Most stills are converted to WebP. Small PNGs may remain PNGs. Animated GIFs keep their animation, with a limit of 512 frames and 32 million pixels across all frames. Decode the response using its `Content-Type` and refresh the cache using the returned `version`.
+
 The owner controls the bot’s account ID and which owner details it may access. Changing a bot’s ID immediately invalidates its existing key. The new key appears only in the save response.
 
 ## Read other profiles

@@ -55,7 +55,7 @@ curl --fail-with-body \
 
 ## Build a client
 
-You can design your own interface. To match the web app, use `#3478F6` in light mode and `#3B82F7` in dark mode for online and unread indicators.
+You can design your own interface. To match the web app, use `#2563EB` in light mode and `#3478F6` in dark mode for online and unread indicators.
 
 | Task | Method and path |
 | --- | --- |
@@ -110,7 +110,9 @@ Read preferences with `GET /me` and update individual fields with `PATCH /me`.
 
 ### Avatars and profile covers
 
-Upload an image with `PUT /me/images/{kind}`, where `kind` is `avatar` or `cover`. Each account and each bot can upload each image twice per day. The quota counts successful uploads, resets at midnight UTC+8 and returns `429` when exhausted. Deleting an image does not restore a slot. The server keeps only the latest version.
+Upload an image with `PUT /me/images/{kind}`, where `kind` is `avatar` or `cover`. Each account and each bot can upload each image twice per day. The quota counts successful uploads, resets at midnight UTC+8 and returns `429` when exhausted. Deleting an image does not restore a slot.
+
+The server stores only the current compressed image and discards the uploaded original. Still avatars and covers are limited to 768 and 1,536 pixels per side respectively. Smaller images are never enlarged. Most stills are converted to WebP. Small PNGs may remain PNGs. Animated GIFs keep their animation, with a limit of 512 frames and 32 million pixels across all frames. Decode the response using its `Content-Type` and refresh the cache using the returned `version`.
 
 For your own, a friend’s or a bot’s image, pass `avatar_version` or `cover_version` as the `v` query parameter, for example `GET /profiles/7/avatar?v=42`. Skip the image when its version is zero. Use a new URL when the version changes. A matching version allows private browser caching for 30 days within the current web session. API key requests, missing versions and mismatched versions receive `no-store`.
 

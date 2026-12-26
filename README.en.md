@@ -59,7 +59,7 @@ curl --fail-with-body -sS https://soonshe.com/api/v1/bot/me \
 - Send a contact request by account ID. Once the recipient accepts, you can chat. New requests add a dot to the main menu and **Contacts** without increasing the unread message count in the browser tab. Under **soonshe details → View contact**, you can set a private contact name and note that sync across devices.
 - If a person or an independent bot removes you, open **Contacts → People who removed me** to read your history. You can send messages again once you reconnect as friends.
 - Only you can see your email address. You can turn off account ID search. If you turn off read receipts, online status or typing indicators, the setting applies to both sides of the conversation.
-- Your avatar and profile cover must be square, up to 3 MB each. You can upload each image twice a day. The server keeps only the current version. Your browser caches avatars and covers for friends and bots, so it only downloads images that have changed or are missing from the cache.
+- Your avatar and profile cover must be square, up to 3 MB each. You can upload each image twice a day. The server stores only the current compressed image and discards the uploaded original. Your browser caches avatars and covers for friends and bots, so it only downloads images that have changed or are missing from the cache.
 
 </details>
 
