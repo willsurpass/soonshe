@@ -1341,7 +1341,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Account"
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Account" },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "deletion_cancelled": { "type": "boolean", "description": "本次登录自动取消了注销申请。" }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -1366,6 +1374,10 @@
                     "verification_required": {
                       "type": "boolean"
                     },
+                    "deletion_pending": {
+                      "type": "boolean",
+                      "description": "账号处于注销等待期。仅获取验证码不会取消注销。"
+                    },
                     "code_sent": {
                       "type": "boolean"
                     }
@@ -1386,7 +1398,7 @@
           }
         },
         "x-official-web-only": true,
-        "description": "仅官方网页端。先提交账号 ID、绑定邮箱和密码申请验证码。每次重新登录均需再提交这三项和邮箱验证码，验证成功后才建立会话。"
+        "description": "仅官方网页端。先提交账号 ID、绑定邮箱和密码申请验证码。每次重新登录均需再提交这三项和邮箱验证码，验证成功后才建立会话。注销申请提交后 168 小时内完成登录会自动取消注销。"
       }
     },
     "/auth/logout": {
@@ -1413,6 +1425,48 @@
               }
             }
           }
+        }
+      }
+    },
+    "/me/deletion": {
+      "post": {
+        "operationId": "scheduleAccountDeletion",
+        "summary": "申请注销当前账号",
+        "description": "仅限官方网页端。验证当前密码后，立即退出所有设备并停用账号及 Bot API。7 天内完成官方网页登录会自动取消注销并恢复未撤销的密钥。到期后永久删除账号和关联数据。",
+        "x-official-web-only": true,
+        "security": [{ "officialWebSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "password": { "type": "string", "format": "password", "writeOnly": true }
+                },
+                "required": ["password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已受理，返回永久删除时间",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "delete_after": { "type": "string", "format": "date-time" } },
+                  "required": ["delete_after"]
+                }
+              }
+            }
+          },
+          "400": { "description": "当前密码或请求格式有误" },
+          "401": { "description": "未登录或会话已失效" },
+          "403": { "description": "仅限官方网页端，拒绝使用密钥申请注销" },
+          "429": { "description": "请求过于频繁" }
         }
       }
     },
@@ -3659,12 +3713,12 @@
       "accountKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "在官方网页生成的通用 API Key，可用于客户端和设备。修改账号 ID、邮箱或密码后失效。"
+        "description": "在官方网页生成的通用 API Key，可用于客户端和设备。修改账号 ID、邮箱或密码后失效。申请注销后立即停用并返回 HTTP 401，7 天内在官方网页重新登录取消注销后可恢复未撤销的密钥。"
       },
       "deviceKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "用于兼容已经绑定收件人的旧版设备密钥。修改账号 ID、邮箱或密码后失效。"
+        "description": "用于兼容已经绑定收件人的旧版设备密钥。修改账号 ID、邮箱或密码后失效。申请注销后立即停用并返回 HTTP 401，7 天内在官方网页重新登录取消注销后可恢复未撤销的密钥。"
       }
     },
     "schemas": {

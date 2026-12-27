@@ -1219,7 +1219,7 @@
       "botKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "独立机器人的 API Key。"
+        "description": "独立机器人的 API Key。创建者申请注销后账号 API 和 Bot API 同时停用，调用返回 HTTP 401。只有在 7 天内通过官方网页重新登录取消注销，才能恢复未撤销的密钥。到期后密钥永久失效。"
       }
     },
     "schemas": {

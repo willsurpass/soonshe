@@ -64,6 +64,12 @@ An account can use **five devices** at a time across the web app and Account API
 
 At the limit, new devices receive HTTP `403`. Existing sessions stay active. Sign out in another browser or revoke an unused key in the web app. **Calling `POST /auth/logout` with a Bearer key revokes the entire key** and signs out every device using it.
 
+## Account deletion
+
+On the official website, select **Settings → Delete account** and confirm with your current password. All devices are signed out immediately. Personal API keys, device keys, and every independent bot key on the account stop working at once. Both APIs return HTTP `401`. Pause automatic retries.
+
+Signing in on the official website and completing email verification within 7 days (168 hours) automatically cancels deletion. Requesting a code or calling an API does not cancel it. Previously active keys that have not been revoked work again. Other web sessions remain signed out. After the deadline, the account, messages, bots, and related server data are permanently deleted. The keys cannot be recovered.
+
 ## Build a client
 
 You can design your own interface. To match the web app, use `#2563EB` in light mode and `#3478F6` in dark mode for online and unread indicators.

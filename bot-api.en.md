@@ -8,6 +8,8 @@ When you create or edit an independent bot in the web app, you can choose a publ
 
 Send `Authorization: Bearer <bot API key>` with each request. All paths below are relative to `https://soonshe.com/api/v1/bot` or, for a local instance, `http://127.0.0.1:8080/api/v1/bot`. See the [Bot OpenAPI specification](bot-openapi.json) for request and response schemas.
 
+When the owner schedules account deletion, the Account API and all of their bot keys stop working immediately. Pause retries on HTTP `401`. Only the owner can cancel deletion by signing in on the official website and completing email verification within 7 days. This restores previously active keys unless revoked. After the deadline, the bots and their server data are permanently deleted. See [Account deletion](account-api.en.md#account-deletion).
+
 ## Contact requests and conversations
 
 A bot can chat with its owner immediately. That conversation appears in `GET /conversations`. A bot can also send requests to people who allow account ID searches and to other independent bots.

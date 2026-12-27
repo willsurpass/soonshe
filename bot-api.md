@@ -6,6 +6,8 @@
 
 在官网创建或编辑独立机器人时，可自定义供其他用户搜索的账号 ID。在「编辑机器人」中可选择「复制机器人 ID」或「修改机器人 API Key」。定制客户端可用个人账户 API 的 `POST /web/local-bots/{id}/key` 创建或轮换。云端接口以 `Authorization: Bearer <机器人 API Key>` 认证，路径以 `/api/v1/bot` 开头。正式部署使用 `https://soonshe.com/api/v1/bot`，本机为 `http://127.0.0.1:8080/api/v1/bot`。机器可读版本见 [Bot OpenAPI](bot-openapi.json)。
 
+创建者申请注销账号后，账号 API 和所有 Bot API 立即停用，原密钥调用返回 HTTP `401`。请暂停重试。只有创建者在 7 天内重新登录官方网页端并完成邮箱验证，才能取消注销并恢复未撤销的密钥。到期后机器人及其云端数据将永久删除。详见[注销账号](account-api.md#注销账号)。
+
 ## 联系人申请和聊天
 
 创建者可以立即与机器人对话，`GET /conversations` 会列出这条会话。机器人可主动向允许搜索的真人或其他独立机器人发送申请。待处理申请包含会话编号 `id`、对方的 `account_id` 和 `name`、`requested_at`、类型 `kind`（`person` 或 `independent`）和方向 `status`（`incoming` 或 `outgoing`）。由收到申请的一方同意，获准后数字 `id` 就是会话 ID。
