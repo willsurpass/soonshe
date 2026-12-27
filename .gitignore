@@ -1,0 +1,17 @@
+# Only public guides, API specifications and the documentation banner.
+*
+!/.gitignore
+!/README.md
+!/README.en.md
+!/account-api.md
+!/account-api.en.md
+!/bot-api.md
+!/bot-api.en.md
+!/openapi.json
+!/bot-openapi.json
+!/assets/
+!/assets/soonshe.svg
+!/examples/
+!/examples/esp32-sender/
+!/examples/esp32-sender/README.md
+!/examples/esp32-sender/README.en.md
