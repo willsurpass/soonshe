@@ -8,13 +8,21 @@ Use a physical button to send a text message to a friend over HTTPS with the [Ac
 
 1. Choose a Wi-Fi capable ESP32 and a push button. On a classic ESP32, connect the button between GPIO23 and GND, enable the internal pull-up and debounce the input. Check the pinout before choosing a GPIO on other boards.
 2. [Sign in to soonshe](https://soonshe.com/login/) and make sure the recipient is a friend. Under **Settings → Account API → Create key**, issue a separate key for this board. Store it and the Wi-Fi credentials locally. Keep them out of serial logs and shared firmware.
-3. Connect to Wi-Fi, sync the clock and enable HTTPS certificate verification. Use `https://soonshe.com/api/v1` as the base URL.
+3. Activate ESP-IDF 5.5 and open `examples/esp32-sender`. Copy [main/device_config.h.example](main/device_config.h.example) to `main/device_config.h`. Enter your Wi-Fi credentials, API key and friend's account ID only in the local copy. Keep the template blank and keep the local configuration and firmware out of Git.
 
-## Connect and send
+## Build and flash
 
-- Generate and save a random device ID on first use. Send `X-Soonshe-Device-ID` and `Authorization: Bearer <API key>` on each request. The web app and connected devices share [five slots per account](../../account-api.en.md#device-limit).
-- Verify the sender with `GET /device`. On each press, call `POST /device/messages` with the friend's `recipient_account_id`, text `body` and a unique `client_id` in the JSON body. HTTP `201` indicates success.
-- Reuse the same `client_id` when retrying after a timeout. Choose a new value for each new button press. Legacy keys bound to a recipient still work.
+Run these commands from the example directory, replacing the serial port with your board's port.
+
+```sh
+idf.py set-target esp32
+idf.py build
+idf.py -p /dev/cu.usbserial-0001 flash monitor
+```
+
+Press the button after the serial monitor shows `Ready`. The [sender](main/sender.c) syncs the clock, calls `POST /device/messages` over HTTPS and prints `Message accepted` on HTTP `201`. Retries after a timeout reuse the same `client_id` to prevent duplicate messages.
+
+The web app and connected devices share [five slots per account](../../account-api.en.md#device-limit). This example relies on the API key and `User-Agent`, so use a separate key for each board. Custom firmware can store a random ID per board and send it as `X-Soonshe-Device-ID` on every request.
 
 ## Troubleshooting
 

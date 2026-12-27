@@ -1,4 +1,4 @@
-# Only public guides, API specifications and the documentation banner.
+# Public documentation and the ESP32 sender example only.
 *
 !/.gitignore
 !/README.md
@@ -15,3 +15,11 @@
 !/examples/esp32-sender/
 !/examples/esp32-sender/README.md
 !/examples/esp32-sender/README.en.md
+
+# Keep local credentials, build output and firmware ignored.
+!/examples/esp32-sender/CMakeLists.txt
+!/examples/esp32-sender/sdkconfig.defaults
+!/examples/esp32-sender/main/
+!/examples/esp32-sender/main/CMakeLists.txt
+!/examples/esp32-sender/main/sender.c
+!/examples/esp32-sender/main/device_config.h.example

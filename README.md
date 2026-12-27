@@ -29,7 +29,7 @@
 | :--- | :--- | :--- |
 | 用自己的账号同步会话、管理好友、收发消息 | [个人账户 API](account-api.md) | [OpenAPI JSON](openapi.json) |
 | 用独立机器人接收消息、处理好友申请、流式回复 | [Bot API](bot-api.md) | [Bot OpenAPI JSON](bot-openapi.json) |
-| 按下实体按钮，向指定好友发送一条消息 | [ESP32 接入指南](examples/esp32-sender/README.md) | [设备发信接口](account-api.md#把讯息接到设备上) |
+| 按下实体按钮，向指定好友发送一条消息 | [ESP32 按钮发信示例](examples/esp32-sender/README.md) | [设备发信接口](account-api.md#把讯息接到设备上) |
 
 ## 验证第一次连接
 

@@ -8,13 +8,21 @@
 
 1. 选择支持 Wi-Fi 的 ESP32 和一个按钮。以经典 ESP32 为例，按钮两端分别接 GPIO23 和 GND，在固件中启用内部上拉并处理按键抖动。其他型号请按引脚表选择可用的 GPIO。
 2. [登录讯息](https://soonshe.com/login/)，确认收件人已是好友。在「设置 → 个人账户 API → 创建密钥」为这块板单独生成密钥。将密钥和 Wi-Fi 凭据保存在设备本地，避免输出到串口或分享带有凭据的固件。
-3. 在固件中连接 Wi-Fi、同步时钟并开启 HTTPS 证书校验。使用 `https://soonshe.com/api/v1` 作为服务地址。
+3. 在 ESP-IDF 5.5 环境中打开 `examples/esp32-sender`，将 [main/device_config.h.example](main/device_config.h.example) 复制为 `main/device_config.h`。只在本地副本里填写 Wi-Fi 名称、密码、API Key 和好友账号 ID。请保留空白模板，切勿提交真实配置或固件。
 
-## 连接与发信
+## 构建与烧录
 
-- 首次使用时生成随机设备标识并持久化，每次请求都发送 `X-Soonshe-Device-ID` 和 `Authorization: Bearer <API Key>`。同一账号的网页和设备最多共用 [5 个名额](../../account-api.md#设备名额)。
-- 先用 `GET /device` 核对发信账号。按下按钮时调用 `POST /device/messages`，在 JSON 中填写好友的 `recipient_account_id`、消息正文 `body` 和本次按键的唯一标识 `client_id`。HTTP `201` 表示发送成功。
-- 网络超时后重试同一条消息时沿用原 `client_id`，下一次按键再换新值。旧版绑定收件人的设备密钥仍可使用。
+将串口路径换成开发板的实际端口，在示例目录运行以下命令。
+
+```sh
+idf.py set-target esp32
+idf.py build
+idf.py -p /dev/cu.usbserial-0001 flash monitor
+```
+
+看到 `Ready` 后按一下按钮。[示例程序](main/sender.c) 在同步时钟后通过 HTTPS 调用 `POST /device/messages`，返回 HTTP `201` 时串口会显示 `Message accepted`。网络超时后重试会沿用同一个 `client_id`，避免重复发送。
+
+网页和设备共用 [5 个登录名额](../../account-api.md#设备名额)。本示例使用 API Key 和 `User-Agent` 识别设备，请为每块开发板单独创建密钥。自行扩展固件时，可为每块板保存一个随机标识，通过 `X-Soonshe-Device-ID` 随每次请求发送。
 
 ## 调试
 

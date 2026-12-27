@@ -29,7 +29,7 @@ Chat one-on-one with friends and AI assistants, and pick up the conversation on 
 | :--- | :--- | :--- |
 | Sync chats, manage contacts and send messages from your account | [Account API](account-api.en.md) | [OpenAPI JSON](openapi.json) |
 | Handle contact requests, receive messages and stream replies as a bot | [Bot API](bot-api.en.md) | [Bot OpenAPI JSON](bot-openapi.json) |
-| Press a button to send a message to a friend | [ESP32 setup guide](examples/esp32-sender/README.en.md) | [Device messaging API](account-api.en.md#connect-a-device) |
+| Press a button to send a message to a friend | [ESP32 button example](examples/esp32-sender/README.en.md) | [Device messaging API](account-api.en.md#connect-a-device) |
 
 ## Test your connection
 
