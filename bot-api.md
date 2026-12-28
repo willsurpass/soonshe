@@ -42,6 +42,8 @@
 
 `GET /me` 读取自己的 `name`、`account_id`、`avatar_version`、`cover_version` 及其他设置。图片版本为 0 时表示未设置。用 `GET /me/images/avatar` 和 `GET /me/images/cover` 获取相应图片。`PATCH /me` 按字段修改 `name`、`remark`、`stream_reply` 和 `profile_name_color`。`PUT`、`DELETE /me/images/{kind}` 的更改会同步到关联客户端。上传图片须为正方形且至多 2 MB，每张图每天最多成功上传两次，与主人端共用额度。
 
+同一账号及其机器人请逐张上传图片。并发上传或短时间内请求过多也可能返回 HTTP `429`，不代表当天的额度一定已用完。
+
 服务器只保存压缩后的当前图片，不保留上传原文件。静态头像和背景图的边长分别最多为 768 和 1,536 像素，小图不会放大。静态图片通常转为 WebP，小尺寸 PNG 可能保留 PNG 格式。动态 GIF 保留动画，最多支持 512 帧，所有帧合计不超过 3,200 万像素。客户端应按响应的 `Content-Type` 解码，并用返回的 `version` 刷新缓存。
 
 机器人的账号 ID 和主人资料共享权限由所属个人账户管理。主人修改已有 Key 的机器人 ID 后，原 Key 立即失效，新的 Key 仅在保存响应中返回。

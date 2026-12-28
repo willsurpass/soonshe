@@ -4,6 +4,8 @@
 
 Use a physical button to send a text message to a friend over HTTPS with the [Account API](../../account-api.en.md#connect-a-device).
 
+The public endpoint requires TLS 1.2 or later. ESP-IDF 5.5 supports TLS 1.2. Keep certificate verification enabled and synchronize the clock before sending.
+
 ## Prepare the board
 
 1. Choose a Wi-Fi capable ESP32 and a push button. On a classic ESP32, connect the button between GPIO23 and GND, enable the internal pull-up and debounce the input. Check the pinout before choosing a GPIO on other boards.

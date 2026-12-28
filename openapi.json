@@ -3,7 +3,7 @@
   "info": {
     "title": "讯息 soonshe API",
     "version": "1.0.0",
-    "description": "自定义客户端和嵌入式设备可使用同一把 API Key。账号 ID、邮箱、密码和邮箱验证码由官方网页管理。定制客户端通过个人账户 API Key 接入。网页和个人账户 API 合计最多同时登录 5 台设备。第 6 台设备登录成功后，最早登录的设备会自动退出。API 续期不改变登录顺序。独立机器人密钥使用另一份 Bot OpenAPI。"
+    "description": "公网服务要求 TLS 1.2 或更高版本。标记为 x-official-web-only 的账号操作需要网页自动完成一次性安全校验。自定义客户端和嵌入式设备可使用同一把 API Key。账号 ID、邮箱、密码和邮箱验证码由官方网页管理。定制客户端通过个人账户 API Key 接入。网页和个人账户 API 合计最多同时登录 5 台设备。第 6 台设备登录成功后，最早登录的设备会自动退出。API 续期不改变登录顺序。独立机器人密钥使用另一份 Bot OpenAPI。"
   },
   "servers": [
     {
@@ -232,7 +232,7 @@
             }
           },
           "429": {
-            "description": "该图片已达当天上传上限，或上传过于频繁。",
+            "description": "图片已达当天上传上限、已有上传在处理或请求过于频繁。",
             "content": {
               "application/json": {
                 "schema": {
@@ -1091,7 +1091,7 @@
           }
         },
         "x-official-web-only": true,
-        "description": "仅官方网页端。注册默认关闭，暂停期间返回 403。开放后同一邮箱每天最多发送 3 次，北京时间零点重置。发送间隔至少 60 秒，跨日仍生效。若未收到验证码，请检查垃圾邮件。"
+        "description": "仅官方网页端。注册默认关闭，暂停期间返回 403。204 只表示受理，验证码异步发送。开放后同一邮箱每天最多发送 3 次，北京时间零点重置。发送间隔至少 60 秒，跨日仍生效。若未收到验证码，请检查垃圾邮件。"
       }
     },
     "/auth/register": {
@@ -1135,6 +1135,7 @@
           }
         },
         "responses": {
+          "429": { "description": "操作过于频繁，请稍后重试" },
           "201": {
             "description": "成功",
             "content": {
@@ -1204,6 +1205,7 @@
           }
         },
         "responses": {
+          "429": { "description": "操作过于频繁，请稍后重试" },
           "204": {
             "description": "已接收请求"
           },
@@ -1277,6 +1279,7 @@
           }
         },
         "responses": {
+          "429": { "description": "操作过于频繁，请稍后重试" },
           "204": {
             "description": "已重置密码"
           },
@@ -1341,6 +1344,7 @@
           }
         },
         "responses": {
+          "429": { "description": "操作过于频繁，请稍后重试" },
           "200": {
             "description": "成功",
             "content": {
@@ -1370,20 +1374,14 @@
             }
           },
           "202": {
-            "description": "要求邮箱验证。code_sent 表示本次是否发送了验证码",
+            "description": "下一步需要邮箱验证码和密码。",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": ["verification_required"],
                   "properties": {
                     "verification_required": {
-                      "type": "boolean"
-                    },
-                    "deletion_pending": {
-                      "type": "boolean",
-                      "description": "账号处于注销等待期。仅获取验证码不会取消注销。"
-                    },
-                    "code_sent": {
                       "type": "boolean"
                     }
                   }
@@ -1403,7 +1401,7 @@
           }
         },
         "x-official-web-only": true,
-        "description": "仅官方网页端。先提交账号 ID、绑定邮箱和密码申请验证码。每次重新登录均需再提交这三项和邮箱验证码，验证成功后才建立会话。第 6 台设备登录成功时，最早登录的设备自动退出。注销申请提交后 168 小时内完成登录会自动取消注销。"
+        "description": "仅官方网页端。先提交账号 ID、绑定邮箱和密码申请验证码。202 只表示受理，不确认账号状态、密码或发信结果。每次重新登录均需再提交这三项和邮箱验证码，验证成功后才建立会话。第 6 台设备登录成功时，最早登录的设备自动退出。注销申请提交后 168 小时内完成登录会自动取消注销。"
       }
     },
     "/auth/logout": {
@@ -1498,6 +1496,7 @@
           }
         },
         "responses": {
+          "429": { "description": "操作过于频繁，请稍后重试" },
           "204": {
             "description": "成功"
           },
@@ -1528,14 +1527,14 @@
             "officialWebSession": []
           }
         ],
-        "description": "仅官方网页端。"
+        "description": "仅官方网页端。新邮箱必须符合注册邮箱域名规则。204 只表示受理，不确认邮箱是否被占用或是否发信。"
       }
     },
     "/me/credentials": {
       "patch": {
         "operationId": "changeCredentials",
         "summary": "修改登录信息",
-        "description": "仅官方网页端。必须验证当前密码。换绑邮箱还需新邮箱验证码。可同时修改昵称，保存成功后撤销该账户所有个人 API Key。只修改昵称请使用 PATCH /me。 独立机器人 Key 继续有效。",
+        "description": "仅官方网页端。必须验证当前密码。换绑邮箱还需新邮箱验证码。可同时修改昵称，保存成功后撤销所有个人 API Key 和旧网页会话，并为当前浏览器创建新会话。尝试修改 ID 也有频率限制。只修改昵称请使用 PATCH /me。 独立机器人 Key 继续有效。",
         "requestBody": {
           "required": true,
           "content": {
@@ -2093,7 +2092,7 @@
       "put": {
         "operationId": "saveIndependentBot",
         "summary": "创建或更新独立机器人",
-        "description": "创建或修改自己拥有的独立机器人。改动已有 Key 的机器人 ID 会轮换 Bot API Key，新的 key 只随这次响应返回。",
+        "description": "创建或修改自己拥有的独立机器人。创建及改 ID 有尝试次数限制，冲突也会计数。改动已有 Key 的机器人 ID 会轮换 Bot API Key，新的 key 只随这次响应返回。",
         "parameters": [
           {
             "name": "id",
@@ -2152,6 +2151,7 @@
           }
         },
         "responses": {
+          "429": { "description": "操作过于频繁，请稍后重试" },
           "200": {
             "description": "成功",
             "content": {
@@ -2261,7 +2261,7 @@
       "delete": {
         "operationId": "removeIndependentBot",
         "summary": "移除自己创建的独立机器人",
-        "description": "删除该机器人的云端会话记录、停用密钥并释放公开 ID。",
+        "description": "删除该机器人的云端会话记录、停用密钥并释放公开 ID。目标不存在或已删除时也返回 204。",
         "parameters": [
           {
             "name": "id",
@@ -2274,6 +2274,7 @@
           }
         ],
         "responses": {
+          "429": { "description": "操作过于频繁，请稍后重试" },
           "204": {
             "description": "成功"
           },
@@ -3117,7 +3118,7 @@
             }
           },
           "429": {
-            "description": "该图片已达当天上传上限，或上传过于频繁。",
+            "description": "图片已达当天上传上限、已有上传在处理或请求过于频繁。",
             "content": {
               "application/json": {
                 "schema": {

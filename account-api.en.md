@@ -22,7 +22,7 @@ Failed deliveries do not count toward the limit. Expired codes and unsuccessful 
 
 When an address reaches either limit, `POST /auth/code` returns HTTP `429`. The `Retry-After` header gives the minimum wait in seconds. Sign-in, password recovery and email changes have separate limits.
 
-The web app checks for an exact domain match both when sending a code and when accepting a registration.
+Registration and email changes use the same list of supported domains. The web app checks the full domain when requesting a code and when saving the email address.
 
 - `gmail.com`
 - `outlook.com`, `hotmail.com`, `live.com`
@@ -131,6 +131,8 @@ Read preferences with `GET /me` and update individual fields with `PATCH /me`.
 
 ### Avatars and profile covers
 
+Upload images one at a time across an account and its bots. Concurrent or frequent uploads can return HTTP `429` even when the daily quota has not been reached.
+
 Upload an image with `PUT /me/images/{kind}`, where `kind` is `avatar` or `cover`. Each account and each bot can upload each image twice per day. The quota counts successful uploads, resets at midnight UTC+8 and returns `429` when exhausted. Deleting an image does not restore a slot.
 
 The server stores only the current compressed image and discards the uploaded original. Still avatars and covers are limited to 768 and 1,536 pixels per side respectively. Smaller images are never enlarged. Most stills are converted to WebP. Small PNGs may remain PNGs. Animated GIFs keep their animation, with a limit of 512 frames and 32 million pixels across all frames. Decode the response using its `Content-Type` and refresh the cache using the returned `version`.
@@ -147,7 +149,11 @@ The server assigns `sent_at` in Unix seconds for direct, model bot and device me
 
 ### Account settings and limits
 
-Custom clients verify a key with `GET /me`. Signing in to the official web app requires the account ID, linked email, password and an email verification code. Change the account ID, email or password in the web app. A successful change revokes all Account API keys and leaves independent bot keys active. Calling `POST /auth/logout` with an Account API key revokes that key.
+Custom clients verify a key with `GET /me`. Signing in to the official web app requires the account ID, linked email, password and an email verification code. Change the account ID, email or password in the web app. A successful change signs out other web sessions, replaces the current session and revokes all Account API keys. Independent bot keys remain active. Calling `POST /auth/logout` with an Account API key revokes that key.
+
+The official web app handles a one-time security check for sign-in, registration, password recovery, account deletion and credential changes. Use an Account API key for custom clients. A code request confirms receipt only. The response does not confirm account status, password validity or delivery. Complete sign-in with the code and password. If verification fails, request a fresh code.
+
+Attempts to change an account ID, create an independent bot or change its ID are rate limited, including unavailable IDs. A conflict does not use up a successful profile change. On HTTP `429`, wait before retrying and follow `Retry-After` when present.
 
 You can save a display name alongside credential changes in the web app. Updating the display name alone through `PATCH /me` keeps existing keys active.
 

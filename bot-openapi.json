@@ -284,6 +284,7 @@
           }
         },
         "responses": {
+          "429": { "description": "图片上传过于频繁、已有上传在处理或已达每日限额" },
           "200": {
             "description": "成功",
             "content": {
