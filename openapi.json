@@ -3,7 +3,7 @@
   "info": {
     "title": "讯息 soonshe API",
     "version": "1.0.0",
-    "description": "自定义客户端和嵌入式设备可使用同一把 API Key。账号 ID、邮箱、密码和邮箱验证码由官方网页管理。定制客户端通过个人账户 API Key 接入。网页和个人账户 API 合计最多同时登录 5 台设备。达到上限时，新设备返回 HTTP 403，已有登录不受影响。独立机器人密钥使用另一份 Bot OpenAPI。"
+    "description": "自定义客户端和嵌入式设备可使用同一把 API Key。账号 ID、邮箱、密码和邮箱验证码由官方网页管理。定制客户端通过个人账户 API Key 接入。网页和个人账户 API 合计最多同时登录 5 台设备。第 6 台设备登录成功后，最早登录的设备会自动退出。API 续期不改变登录顺序。独立机器人密钥使用另一份 Bot OpenAPI。"
   },
   "servers": [
     {
@@ -29,6 +29,11 @@
       ],
       "get": {
         "operationId": "getAccount",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceLogin"
+          }
+        ],
         "summary": "读取当前账号",
         "tags": [
           "账户"
@@ -44,8 +49,8 @@
               }
             }
           },
-          "403": {
-            "$ref": "#/components/responses/DeviceLimit"
+          "401": {
+            "$ref": "#/components/responses/DeviceSignedOut"
           },
           "default": {
             "description": "请求失败",
@@ -1387,7 +1392,7 @@
             }
           },
           "403": {
-            "description": "请求不来自官方网页，或该账号已达到 5 台设备的登录上限",
+            "description": "请求不来自官方网页",
             "content": {
               "application/json": {
                 "schema": {
@@ -1398,7 +1403,7 @@
           }
         },
         "x-official-web-only": true,
-        "description": "仅官方网页端。先提交账号 ID、绑定邮箱和密码申请验证码。每次重新登录均需再提交这三项和邮箱验证码，验证成功后才建立会话。注销申请提交后 168 小时内完成登录会自动取消注销。"
+        "description": "仅官方网页端。先提交账号 ID、绑定邮箱和密码申请验证码。每次重新登录均需再提交这三项和邮箱验证码，验证成功后才建立会话。第 6 台设备登录成功时，最早登录的设备自动退出。注销申请提交后 168 小时内完成登录会自动取消注销。"
       }
     },
     "/auth/logout": {
@@ -3494,7 +3499,6 @@
       "post": {
         "operationId": "sendProviderTurn",
         "summary": "给模型机器人发送消息并取得回复",
-        "description": "模型请求带上机器人的名称。在机器人头像或背景图首次设置或变更后，下一轮请求会附上当前图片。服务商明确拒绝图像输入时会尝试纯文字请求。",
         "tags": [
           "账户"
         ],
@@ -3559,7 +3563,7 @@
             }
           }
         },
-        "description": "模型机器人启用流式回复时，发送 Accept: application/x-ndjson 可逐行接收回复。中间事件包含 delta，成功结束事件包含 turn，失败结束事件包含 error。重试已完成的 client_id 时返回 JSON。首次初始化请求附带平台介绍、格式规则及已授权资料。已初始化但尚未收到新版规则的会话，只会在下一轮补发格式规则。"
+        "description": "模型请求带上机器人的名称。在机器人头像或背景图首次设置或变更后，下一轮请求会附上当前图片。服务商明确拒绝图像输入时会尝试纯文字请求。\n\n模型机器人启用流式回复时，发送 Accept: application/x-ndjson 可逐行接收回复。中间事件包含 delta，成功结束事件包含 turn，失败结束事件包含 error。重试已完成的 client_id 时返回 JSON。首次初始化请求附带平台介绍、格式规则及已授权资料。已初始化但尚未收到新版规则的会话，只会在下一轮补发格式规则。"
       }
     },
     "/device": {
@@ -3570,6 +3574,11 @@
       ],
       "get": {
         "operationId": "getDeviceBinding",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceLogin"
+          }
+        ],
         "summary": "核对设备的发信账号",
         "description": "使用通用 API Key 时返回账号 ID。使用已绑定收件人的旧版设备密钥时返回绑定的好友。",
         "tags": [
@@ -3586,8 +3595,8 @@
               }
             }
           },
-          "403": {
-            "$ref": "#/components/responses/DeviceLimit"
+          "401": {
+            "$ref": "#/components/responses/DeviceSignedOut"
           },
           "default": {
             "description": "请求失败",
@@ -3634,8 +3643,8 @@
               }
             }
           },
-          "403": {
-            "$ref": "#/components/responses/DeviceLimit"
+          "401": {
+            "$ref": "#/components/responses/DeviceSignedOut"
           },
           "default": {
             "description": "请求失败",
@@ -3671,8 +3680,8 @@
   },
   "components": {
     "responses": {
-      "DeviceLimit": {
-        "description": "设备名额已满。请先退出闲置网页会话或撤销不用的密钥。",
+      "DeviceSignedOut": {
+        "description": "未登录、密钥无效或设备已被挤下线。请停止自动重试，等待用户手动重新登录。",
         "content": {
           "application/json": {
             "schema": {
@@ -3683,6 +3692,13 @@
       }
     },
     "parameters": {
+      "DeviceLogin": {
+        "name": "X-Soonshe-Device-Login",
+        "in": "header",
+        "required": false,
+        "description": "设备被挤下线后，原会话有效期内的普通请求返回 401。仅在用户手动重新登录时，沿用原设备标识并发送一次此请求头。请勿在轮询、自动重试或重连时添加。",
+        "schema": { "type": "string", "enum": ["1"] }
+      },
       "ClientDeviceID": {
         "name": "X-Soonshe-Device-ID",
         "in": "header",

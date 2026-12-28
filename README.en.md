@@ -33,7 +33,7 @@ Chat one-on-one with friends and AI assistants, and pick up the conversation on 
 
 ## Test your connection
 
-Each account can use **five devices** at a time across the web app and Account API. A key counts only when a client first authenticates with it. Give each installation a [stable device ID](account-api.en.md#device-limit).
+Each account can use **five devices** at a time across the web app and Account API. When a sixth device signs in, the device that signed in first is automatically signed out. A key counts only when a client first authenticates with it. Give each installation a [stable device ID](account-api.en.md#device-limit).
 
 [Sign in to soonshe](https://soonshe.com/login/) and go to **Settings → Account API → Create key**. Save the key in the local environment variable `SOONSHE_API_KEY`, then request your profile.
 

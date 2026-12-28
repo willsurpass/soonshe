@@ -22,15 +22,15 @@ idf.py -p /dev/cu.usbserial-0001 flash monitor
 
 Press the button after the serial monitor shows `Ready`. The [sender](main/sender.c) syncs the clock, calls `POST /device/messages` over HTTPS and prints `Message accepted` on HTTP `201`. Retries after a timeout reuse the same `client_id` to prevent duplicate messages.
 
-The web app and connected devices share [five slots per account](../../account-api.en.md#device-limit). This example relies on the API key and `User-Agent`, so use a separate key for each board. Custom firmware can store a random ID per board and send it as `X-Soonshe-Device-ID` on every request.
+The web app and connected devices share [five slots per account](../../account-api.en.md#device-limit). A sixth sign-in signs out the device that signed in first. This example relies on the API key and `User-Agent`, so use a separate key for each board. Custom firmware can store a random ID per board and send it as `X-Soonshe-Device-ID` on every request.
 
 ## Troubleshooting
 
 | Status | What to check |
 | --- | --- |
 | `400` | Verify the recipient ID, message body and device ID length. |
-| `401` | Check that the key is correct and active. |
-| `403` | Read the error message. If all slots are in use, sign out of another browser or revoke an unused key. |
+| `401` | Check the key and device session. If signed out, stop automatic retries and [sign in again manually](../../account-api.en.md#device-limit). |
+| `403` | Check whether the key has access to this endpoint. |
 | `409` | Confirm that the recipient is still a friend. |
 
 If you lose the board, revoke its key in the web app. See [ESP-IDF HTTP Client](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32/api-reference/protocols/esp_http_client.html) and [ESP-IDF System Time](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32/api-reference/system/system_time.html).

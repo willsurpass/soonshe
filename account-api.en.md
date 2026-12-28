@@ -62,7 +62,11 @@ An account can use **five devices** at a time across the web app and Account API
 - Each API key and device ID pair takes one slot on first authentication. Unused keys take none. API sessions last 30 days and renew at most once per day with continued use.
 - If the header is absent, the server pairs the key with the `User-Agent`. Clients sharing both values count as one device. Changing the user agent or adding an ID later can take another slot.
 
-At the limit, new devices receive HTTP `403`. Existing sessions stay active. Sign out in another browser or revoke an unused key in the web app. **Calling `POST /auth/logout` with a Bearer key revokes the entire key** and signs out every device using it.
+When a sixth device signs in successfully, **the device that signed in first is signed out**. Requesting a code, failing verification, signing in again in the same browser or renewing an API session leaves other devices connected. Activity and renewals do not change the sign-in order.
+
+If an API device is signed out, its event stream closes and ordinary requests return HTTP `401` for the rest of the session term. Stop polling and reconnecting automatically. When the user chooses to sign in again, reuse the same device ID and send `X-Soonshe-Device-Login: 1` on a single `GET /me` or `GET /device` request. The five-device limit still applies.
+
+Other devices sharing the same key stay signed in. **Calling `POST /auth/logout` with a Bearer key revokes the entire key** and signs out every device using it.
 
 ## Account deletion
 
@@ -262,8 +266,8 @@ Follow the [ESP32 setup guide](examples/esp32-sender/README.en.md) to send a mes
 | `201` | Creation or delivery succeeded. Retrying an accepted message also succeeds |
 | `204` | Success with an empty response body |
 | `400` | Check the request format, parameters and message length |
-| `401` | The key is missing, invalid, revoked or disabled |
-| `403` | The device limit was reached, the key type lacks access, or registration is paused |
+| `401` | The device was signed out, or the key is missing, invalid, revoked or disabled |
+| `403` | The key type or request origin is not allowed, or registration is paused |
 | `404` | The record is missing or inaccessible to the caller |
 | `409` | The conversation is unavailable, a `client_id` is already in use for different content, or the bot limit has been reached |
 | `429` | A rate or usage limit has been reached. Wait before retrying |
