@@ -260,6 +260,8 @@ curl --fail-with-body \
 
 **文字消息**　成员可对 `/groups/{id}/messages` 发送 `POST`，传入 `body`（1–4,000 个 Unicode 字符，可含 Markdown 和 Emoji）以及可选的 `client_id`、`time_zone`。重试同一条消息时复用 `client_id`。不支持附件。`GET` 同一路径返回至多 80 条消息，按数字消息 ID 升序排列，含 `sender_name` 和 `sender_account`。`before` 与 `after` 二选一，另可传 `q` 搜索正文。向 `/groups/{id}/read` 发送 `POST` 并传入 `up_to` 更新自己的已读位置，自己发出的消息在送达时显示蓝色单勾。开启已读标识时，只要另一位开启了已读标识的成员读到，就显示蓝色双勾。自己在其他设备阅读不计入。消息的 `read` 表示这一状态，不公开读者名单。客户端可用 `/groups` 返回的 `read_ranges` 更新本机缓存中自己发出的消息，每个区间包含首尾两个消息 ID。
 
+**发言人头像**　用消息的数字 `sender` 匹配 `GET /groups/{id}` 中的成员 `id`。当成员的 `avatar_version` 大于 0 时，可通过 `GET /groups/{id}/members/{user}/avatar?v={avatar_version}` 读取当前头像，`{user}` 为成员的数字 ID。双方都须是当前成员，无需互为好友。此接口只提供头像，响应使用 `no-store`。版本为 0、缺失或头像无法加载时，可用名字首字代替。网页端仅在其他成员连续发言的第一条消息上方显示头像和名字，换人后重新显示。
+
 **同步**　`GET /web/events` 的 `groups-changed` 事件只通知变更。收到通知或断线重连后，重新获取 `/groups`，仅对 `status=member` 的群增量拉取消息。按账号、群和 `membership` 隔离缓存，成员身份消失或变化时清除旧缓存。每次入群只能看到本次加入后的消息。
 
 **群资料**　群主用 `PATCH /groups/{id}` 同时提交 `name` 和 `searchable`。成员可用 `GET /groups/{id}/images/{kind}` 读取 `avatar` 或 `cover`。群主用 `PUT` 上传不超过 3 MB 的正方形图片原始字节，支持 JPEG、PNG、WebP 和 GIF，每群每类每天最多成功上传两次，按北京时间计算。`DELETE` 同一路径移除图片。图片仅用于群资料。

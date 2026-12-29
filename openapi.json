@@ -403,6 +403,54 @@
         }
       }
     },
+    "/groups/{id}/members/{user}/avatar": {
+      "parameters": [
+        { "$ref": "#/components/parameters/ClientDeviceID" },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "integer", "format": "int64", "minimum": 1 },
+          "description": "群的数字 ID。"
+        },
+        {
+          "name": "user",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "integer", "format": "int64", "minimum": 1 },
+          "description": "成员的数字 ID，对应群消息中的 sender。"
+        },
+        {
+          "name": "v",
+          "in": "query",
+          "schema": { "type": "integer", "format": "int64", "minimum": 1 },
+          "description": "成员的 avatar_version，可用于在头像变更后更新图片地址。始终返回当前头像。"
+        }
+      ],
+      "get": {
+        "operationId": "getGroupMemberAvatar",
+        "summary": "读取同群成员的头像",
+        "description": "请求方和目标用户均须为当前成员，无需好友关系。仅提供头像，响应不缓存。",
+        "tags": ["群聊"],
+        "responses": {
+          "200": {
+            "description": "当前头像",
+            "content": {
+              "image/png": { "schema": { "type": "string", "format": "binary" } },
+              "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+              "image/webp": { "schema": { "type": "string", "format": "binary" } },
+              "image/gif": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "403": { "description": "群聊未开放或请求方不是当前成员。" },
+          "404": { "description": "群不存在、目标用户不是当前成员或未设置头像。" },
+          "default": {
+            "description": "请求失败",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    },
     "/groups/{id}/messages": {
       "parameters": [
         {
@@ -4581,6 +4629,12 @@
       "GroupPerson": {
         "type": "object",
         "properties": {
+          "avatar_version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "成员的头像版本。尚未入群或未设置头像时为 0。"
+          },
           "id": {
             "type": "integer",
             "format": "int64",
