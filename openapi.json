@@ -21,6 +21,749 @@
     }
   ],
   "paths": {
+    "/groups": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ClientDeviceID"
+        }
+      ],
+      "get": {
+        "operationId": "listGroups",
+        "summary": "查询群聊开关、建群权限、成员身份和未读状态",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "can_create": {
+                      "type": "boolean"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Group"
+                      }
+                    }
+                  },
+                  "required": [
+                    "enabled",
+                    "can_create",
+                    "groups"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "暂停时列表为空。按 membership 隔离本次入群历史，身份改变或失效时清理旧缓存。"
+      },
+      "post": {
+        "operationId": "createGroup",
+        "summary": "创建群聊",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "201": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1
+                    },
+                    "account_id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9]{1,17}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "account_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "仅持有建群权限的账户可创建。群 ID 与账号及独立机器人 ID 共用，冲突返回 409。每 24 小时最多尝试 20 次。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "account_id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9]{1,17}$"
+                  },
+                  "searchable": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "account_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/lookup": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ClientDeviceID"
+        }
+      ],
+      "get": {
+        "operationId": "lookupGroup",
+        "summary": "按群 ID 精确搜索可发现的群",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1
+                    },
+                    "account_id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9]{1,17}$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "",
+                        "member",
+                        "invited",
+                        "requested"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "account_id",
+                    "name",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9]{1,17}$"
+            },
+            "description": "完整群 ID",
+            "in": "query"
+          }
+        ],
+        "description": "查无此群或群主禁用搜索时返回 404。"
+      }
+    },
+    "/groups/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ClientDeviceID"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "description": "通过接口返回的数字 ID。"
+        }
+      ],
+      "get": {
+        "operationId": "getGroupMembers",
+        "summary": "查看群成员，群主可查看待处理的邀请和申请",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GroupPerson"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateGroup",
+        "summary": "群主更改群名和搜索开关",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "204": {
+            "description": "成功"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "searchable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "searchable"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "disbandGroup",
+        "summary": "群主永久解散群并释放群 ID",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "204": {
+            "description": "成功"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "删除成员关系、图片和全部群消息。重新建群仍需权限。"
+      }
+    },
+    "/groups/{id}/members": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ClientDeviceID"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "description": "通过接口返回的数字 ID。"
+        }
+      ],
+      "post": {
+        "operationId": "changeGroupMembership",
+        "summary": "申请、邀请、接受、审批、移出或退出群聊",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "204": {
+            "description": "成功"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "群主可 invite、approve 和 remove。其他账号可 request、accept 或 leave。拒绝邀请和撤回申请也用 leave。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupAction"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{id}/messages": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ClientDeviceID"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "description": "通过接口返回的数字 ID。"
+        }
+      ],
+      "get": {
+        "operationId": "listGroupMessages",
+        "summary": "按 ID 升序读取本次加入后的群消息",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GroupMessage"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "description": "只返回比此 ID 更早的消息。与 after 择一。"
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "description": "只返回比此 ID 更新的消息。与 before 择一。"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "用原样文本匹配表情或关键词。英文字母忽略大小写。"
+          }
+        ],
+        "description": "每页最多 80 条，before 和 after 互斥。"
+      },
+      "post": {
+        "operationId": "sendGroupMessage",
+        "summary": "在群内发送文字消息，支持 Markdown，不支持附件",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "201": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMessage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessage"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{id}/read": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ClientDeviceID"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "description": "通过接口返回的数字 ID。"
+        }
+      ],
+      "post": {
+        "operationId": "readGroupMessages",
+        "summary": "推进本人的已读位置",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "204": {
+            "description": "成功"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "开启已读标识时，向其他发送者同步已读状态。自己的其他设备不计入。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "up_to": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "up_to"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{id}/images/{kind}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ClientDeviceID"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "description": "通过接口返回的数字 ID。"
+        },
+        {
+          "name": "kind",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "avatar",
+              "cover"
+            ]
+          },
+          "description": "头像或主页背景图。"
+        }
+      ],
+      "get": {
+        "operationId": "getGroupPhoto",
+        "summary": "成员读取群头像或背景图",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ImageVersion"
+          }
+        ]
+      },
+      "put": {
+        "operationId": "uploadGroupPhoto",
+        "summary": "群主更换群资料图片",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "正方形图片，最大 3 MB。北京时间每天每个群的每类图片最多成功上传两次。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/gif": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteGroupPhoto",
+        "summary": "群主移除群头像或背景图",
+        "tags": [
+          "群聊"
+        ],
+        "responses": {
+          "204": {
+            "description": "成功"
+          },
+          "default": {
+            "description": "请求失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me": {
       "parameters": [
         {
@@ -1813,7 +2556,7 @@
             }
           }
         ],
-        "description": "使用个人账户 Key 时可省略数字账号选择器。independent-partial 事件包含 chat_id、client_id 和累计文本 body；最终 independent-message 事件带同一 client_id。contacts-changed 事件通知客户端刷新联系人和只读会话，数据为 {}。read-state 事件通知当前账号的客户端刷新未读状态，数据为 {}。",
+        "description": "使用个人账户 Key 时可省略数字账号选择器。independent-partial 事件包含 chat_id、client_id 和累计文本 body；最终 independent-message 事件带同一 client_id。groups-changed 事件仅提示刷新群列表和增量历史，数据为 {}。contacts-changed 事件通知客户端刷新联系人和只读会话，数据为 {}。read-state 事件通知当前账号的客户端刷新未读状态，数据为 {}。",
         "responses": {
           "200": {
             "description": "成功",
@@ -3739,6 +4482,242 @@
       }
     },
     "schemas": {
+      "Group": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "account_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{1,17}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "owner": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "searchable": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "member",
+              "invited",
+              "requested"
+            ]
+          },
+          "membership": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "member_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "read_ranges": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "description": "本人发出的群消息的已读 ID 闭区间。关闭已读标识时返回空数组。"
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "avatar_version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "cover_version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "latest_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_unread_at": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "account_id",
+          "name",
+          "owner",
+          "searchable",
+          "status",
+          "membership",
+          "member_count",
+          "read_ranges"
+        ]
+      },
+      "GroupPerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "account_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{1,17}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "member",
+              "invited",
+              "requested"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "account_id",
+          "name",
+          "status"
+        ]
+      },
+      "GroupMessage": {
+        "description": "仅对本人发出的消息返回已读状态。另一位开启已读标识的成员阅读即可，自己也需开启。",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Message"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sender_name": {
+                "type": "string"
+              },
+              "sender_account": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9]{1,17}$"
+              }
+            },
+            "required": [
+              "sender_name",
+              "sender_account"
+            ]
+          }
+        ]
+      },
+      "GroupAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "request"
+                ]
+              },
+              "account_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9]{1,17}$",
+                "description": "可搜索的群 ID"
+              }
+            },
+            "required": [
+              "action",
+              "account_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "invite"
+                ]
+              },
+              "account_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9]{1,17}$",
+                "description": "好友 ID"
+              }
+            },
+            "required": [
+              "action",
+              "account_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "approve",
+                  "remove"
+                ]
+              },
+              "user": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1,
+                "description": "目标数字用户 ID"
+              }
+            },
+            "required": [
+              "action",
+              "user"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "accept",
+                  "leave"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
       "Error": {
         "type": "object",
         "properties": {

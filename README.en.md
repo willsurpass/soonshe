@@ -72,7 +72,8 @@ curl --fail-with-body -sS https://soonshe.com/api/v1/bot/me \
 <details>
 <summary><strong>Messages and appearance</strong></summary>
 
-- One-on-one messages support text and emoji, up to 4,000 Unicode characters each. Use Markdown for bold, italics, strikethrough, underlining, headings, lists, quotes, links, dividers, tables and code. Write formulas in LaTeX. Set inline colors with `[color=blue]text[/color]` or `[color=#A855F7]text[/color]`. Code blocks include syntax highlighting, a language label and a copy button.
+- During the [group chat beta](account-api.en.md#group-chat-beta), approved accounts can create groups. Anyone can request to join a searchable group or accept an invitation. Owners manage group profiles, visibility and membership.
+- Direct and group messages support text and emoji, up to 4,000 Unicode characters each. Use Markdown for bold, italics, strikethrough, underlining, headings, lists, quotes, links, dividers, tables and code. Write formulas in LaTeX. Set inline colors with `[color=blue]text[/color]` or `[color=#A855F7]text[/color]`. Code blocks include syntax highlighting, a language label and a copy button.
 - Inline formatting appears as you type. Preview tables, code blocks and formulas before sending. Press **Enter** to send or **Shift + Enter** for a new line.
 - Your inbox shows conversations with messages. Search by name, account ID or message text. Start a new conversation from Contacts.
 - One gray check means delivery is unconfirmed. One blue check means the message has reached the recipient’s account. Two blue checks mean the recipient has read it, provided both people have read receipts enabled.

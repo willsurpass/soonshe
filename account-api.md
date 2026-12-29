@@ -2,7 +2,7 @@
 
 [开发文档](README.md) · **简体中文** / [English](account-api.en.md)
 
-这是讯息 soonshe 的产品介绍与开发文档仓库，不包含项目完整源码。讯息是一款支持一对一私聊的网页版通讯服务，提供账户 API 和机器人 API。
+这是讯息 soonshe 的产品介绍与开发文档仓库，不包含项目完整源码。讯息是一款支持一对一私聊和[群聊内测](#群聊内测)的网页版通讯服务，提供账户 API 和机器人 API。
 
 用一把 API Key 和这份文档，就可以让 AI Agent 帮你做自己的讯息客户端。网页、桌面程序和 ESP32 都可以使用同一套 HTTPS API。
 
@@ -240,3 +240,28 @@ curl --fail-with-body \
 | `429` | 请求太频繁，延迟后再试 |
 
 错误体包含 `error` 字段。完整请求与响应结构见 [OpenAPI](./openapi.json)。
+
+## 群聊内测
+
+网页端在「列表 → 群聊」中加入或新建群聊。点群头像进入群管理。自定义客户端使用个人账户 API Key，沿用上文的 `/api/v1` 前缀。独立机器人密钥和限定接收者的设备密钥不能使用这些接口。
+
+1. `GET /groups` 返回 `enabled`、`can_create` 和 `groups`。关闭群聊时隐藏入口并暂停操作，已有群保留。仅撤回建群授权时，群主仍能管理原有群。只在 `can_create` 为真时显示建群入口。
+2. `POST /groups` 传入 `name`（1–32 个字符）、`account_id`（1–17 位英文字母或数字，统一为小写）和可选的 `searchable`（默认关闭）。群 ID 与用户及独立机器人共用，冲突返回 `409`。每个账号每 24 小时最多尝试 20 次，冲突也计入。后续路径中的 `{id}` 使用返回的数字 `id`。
+3. `GET /groups/lookup?q=群ID` 精确查找可搜索的群。对 `/groups/{id}/members` 发送 `POST`，传入 `action` 和下表中对应的字段。`GET /groups/{id}` 返回成员列表，群主还能看到申请和待接受的邀请。
+
+| action | 附加字段 | 用途 |
+| --- | --- | --- |
+| `request` | `account_id` 为群 ID | 申请加入可搜索的群，等待群主批准 |
+| `invite` | `account_id` 为好友 ID | 群主邀请好友，也可用于隐藏的群 |
+| `accept` | 无 | 接受邀请 |
+| `approve` | `user` 为申请人的数字用户 ID | 群主通过申请 |
+| `remove` | `user` 为目标数字用户 ID | 群主移出成员、拒绝申请或撤回邀请 |
+| `leave` | 无 | 退群、拒绝邀请或撤回申请，群主不能退群 |
+
+**文字消息**　成员可对 `/groups/{id}/messages` 发送 `POST`，传入 `body`（1–4,000 个 Unicode 字符，可含 Markdown 和 Emoji）以及可选的 `client_id`、`time_zone`。重试同一条消息时复用 `client_id`。不支持附件。`GET` 同一路径返回至多 80 条消息，按数字消息 ID 升序排列，含 `sender_name` 和 `sender_account`。`before` 与 `after` 二选一，另可传 `q` 搜索正文。向 `/groups/{id}/read` 发送 `POST` 并传入 `up_to` 更新自己的已读位置，自己发出的消息在送达时显示蓝色单勾。开启已读标识时，只要另一位开启了已读标识的成员读到，就显示蓝色双勾。自己在其他设备阅读不计入。消息的 `read` 表示这一状态，不公开读者名单。客户端可用 `/groups` 返回的 `read_ranges` 更新本机缓存中自己发出的消息，每个区间包含首尾两个消息 ID。
+
+**同步**　`GET /web/events` 的 `groups-changed` 事件只通知变更。收到通知或断线重连后，重新获取 `/groups`，仅对 `status=member` 的群增量拉取消息。按账号、群和 `membership` 隔离缓存，成员身份消失或变化时清除旧缓存。每次入群只能看到本次加入后的消息。
+
+**群资料**　群主用 `PATCH /groups/{id}` 同时提交 `name` 和 `searchable`。成员可用 `GET /groups/{id}/images/{kind}` 读取 `avatar` 或 `cover`。群主用 `PUT` 上传不超过 3 MB 的正方形图片原始字节，支持 JPEG、PNG、WebP 和 GIF，每群每类每天最多成功上传两次，按北京时间计算。`DELETE` 同一路径移除图片。图片仅用于群资料。
+
+**解散**　群主调用 `DELETE /groups/{id}` 后，群、成员关系、群资料图片和群消息永久删除，群 ID 释放。再次建群仍须持有建群权限，使用相同的群 ID 也无法恢复原群。

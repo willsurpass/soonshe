@@ -2,7 +2,7 @@
 
 [Developer guides](README.en.md) · [简体中文](account-api.md) / **English**
 
-Build a web client, desktop app or ESP32 device that can exchange one-on-one messages on soonshe. This repository contains guides, API specifications and examples. The full application source is separate.
+Build a web client, desktop app or ESP32 device that can exchange direct messages or join the [group chat beta](#group-chat-beta) on soonshe. This repository contains guides, API specifications and examples. The full application source is separate.
 
 An Account API key gives a client your account’s permissions for profiles, contacts, messages, sync and bot management. The official web app handles login credentials. Older device keys with a fixed recipient still work. Programs that act as an independent bot use the [Bot API](bot-api.en.md).
 
@@ -279,3 +279,28 @@ Follow the [ESP32 setup guide](examples/esp32-sender/README.en.md) to send a mes
 | `429` | A rate or usage limit has been reached. Wait before retrying |
 
 Error responses include an `error` field. See [OpenAPI](openapi.json) for complete request and response schemas.
+
+## Group chat beta
+
+In the web app, open the group section in the contacts list. Select the group avatar to manage a group. Custom clients use a personal Account API key and the `/api/v1` prefix. Independent bot keys and recipient-restricted device keys cannot use these endpoints.
+
+1. `GET /groups` returns `enabled`, `can_create` and `groups`. When disabled, hide group controls. Groups are preserved while access is paused. Show creation controls only when `can_create` is true. Owners keep control of existing groups if creation access is withdrawn.
+2. `POST /groups` accepts `name` (1–32 characters), `account_id` (1–17 ASCII letters or digits, normalized to lowercase) and optional `searchable` (off by default). Group handles share a namespace with users and independent bots. Conflicts return `409` and count toward the limit of 20 attempts per account per 24 hours. Use the returned numeric `id` for `{id}` in paths.
+3. `GET /groups/lookup?q=handle` finds a searchable group by exact handle. Send `POST /groups/{id}/members` with `action` and the fields below. `GET /groups/{id}` lists members. Owners also see pending requests and invitations.
+
+| action | Additional field | Purpose |
+| --- | --- | --- |
+| `request` | Group handle in `account_id` | Request access to a searchable group and wait for approval |
+| `invite` | Friend’s handle in `account_id` | Owner invites a friend, including to a hidden group |
+| `accept` | None | Accept an invitation |
+| `approve` | Applicant’s numeric ID in `user` | Owner approves a request |
+| `remove` | Target’s numeric ID in `user` | Owner removes a member, declines a request or revokes an invitation |
+| `leave` | None | Leave, decline an invitation or withdraw a request. Owners cannot leave |
+
+**Text messages.** Members send `POST /groups/{id}/messages` with `body` (1–4,000 Unicode characters, including Markdown and emoji) and optional `client_id` and `time_zone`. Reuse the client ID when retrying the same message. Attachments are unsupported. `GET` on the same path returns up to 80 messages in ascending ID order, including `sender_name` and `sender_account`. Use either `before` or `after` and optionally `q` for text search. `POST /groups/{id}/read` with `up_to` advances your own read cursor. A single blue check means your message was delivered. With read receipts enabled, a double blue check appears when at least one other member with receipts enabled reads it. Your own devices never count. The message’s `read` flag reflects this without identifying readers. Apply the inclusive ID pairs in `read_ranges` from `/groups` to your own cached messages.
+
+**Sync.** The `groups-changed` event on `GET /web/events` carries no message content. On notification or reconnect, refresh `/groups` and fetch new messages for entries with `status=member`. Scope the cache to the account, group and `membership`. Clear stale records when membership ends or changes. Each new membership sees only messages sent after joining.
+
+**Group profile.** Owners send both `name` and `searchable` to `PATCH /groups/{id}`. Members can read `avatar` or `cover` with `GET /groups/{id}/images/{kind}`. Owners can `PUT` raw square JPEG, PNG, WebP or GIF images up to 3 MB, with two successful uploads per group and kind per day in Beijing time. Use `DELETE` on the same path to remove an image. Images are for group profiles only.
+
+**Disbanding.** When an owner calls `DELETE /groups/{id}`, the group, memberships, profile images and messages are permanently deleted. The handle becomes available again. Creating a new group still requires permission. Reusing a handle never restores the old group.
