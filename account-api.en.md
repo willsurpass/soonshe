@@ -282,6 +282,8 @@ Error responses include an `error` field. See [OpenAPI](openapi.json) for comple
 
 ## Group chat beta
 
+**Group chat is in beta.** To apply for permission to create groups, email [hello@soonshe.com](mailto:hello@soonshe.com). You don’t need beta access to join an existing group.
+
 In the web app, open the group section in the contacts list. Select the group avatar to manage a group. Custom clients use a personal Account API key and the `/api/v1` prefix. Independent bot keys and recipient-restricted device keys cannot use these endpoints.
 
 1. `GET /groups` returns `enabled`, `can_create` and `groups`. When disabled, hide group controls. Groups are preserved while access is paused. Show creation controls only when `can_create` is true. Owners keep control of existing groups if creation access is withdrawn.
@@ -291,6 +293,7 @@ In the web app, open the group section in the contacts list. Select the group av
 | action | Additional field | Purpose |
 | --- | --- | --- |
 | `request` | Group handle in `account_id` | Request access to a searchable group and wait for approval |
+| `request_friend` | Member’s numeric ID in `user` | Send a friend request to a fellow group member |
 | `invite` | Friend’s handle in `account_id` | Owner invites a friend, including to a hidden group |
 | `accept` | None | Accept an invitation |
 | `approve` | Applicant’s numeric ID in `user` | Owner approves a request |
@@ -299,7 +302,9 @@ In the web app, open the group section in the contacts list. Select the group av
 
 **Text messages.** Members send `POST /groups/{id}/messages` with `body` (1–4,000 Unicode characters, including Markdown and emoji) and optional `client_id` and `time_zone`. Reuse the client ID when retrying the same message. Attachments are unsupported. `GET` on the same path returns up to 80 messages in ascending ID order, including `sender_name` and `sender_account`. Use either `before` or `after` and optionally `q` for text search. `POST /groups/{id}/read` with `up_to` advances your own read cursor. A single blue check means your message was delivered. With read receipts enabled, a double blue check appears when at least one other member with receipts enabled reads it. Your own devices never count. The message’s `read` flag reflects this without identifying readers. Apply the inclusive ID pairs in `read_ranges` from `/groups` to your own cached messages.
 
-**Sender avatars.** Match the message’s numeric `sender` to a member’s `id` from `GET /groups/{id}`. If `avatar_version` is positive, use `GET /groups/{id}/members/{user}/avatar?v={avatar_version}` with that member’s numeric ID as `{user}`. Both people must be current members, even if they are friends. This endpoint returns only the avatar and uses `no-store`. Show the sender’s initial if the version is zero or missing, or the image fails to load. The web app shows the avatar and name once per uninterrupted run of incoming messages from the same sender.
+**Sender avatars.** Match the message’s numeric `sender` to a member’s `id` from `GET /groups/{id}`. If `avatar_version` is positive, use `GET /groups/{id}/members/{user}/avatar?v={avatar_version}` with that member’s numeric ID as `{user}`. Both people must be current members, even if they are friends. This endpoint returns only the avatar and uses `no-store`. Show the sender’s initial if the version is zero or missing, or the image fails to load. The web app shows an avatar beside every incoming group message, including consecutive messages from the same person. Your own messages have no avatar. Select an avatar to open the member’s profile and see their account ID.
+
+**Friend requests.** Show “Add friend” only when `can_request_friend` is true. Send `POST /groups/{id}/members` with `action` set to `request_friend` and `user` set to the member’s numeric ID. Both accounts must still be members. The recipient must allow account ID search. Success (`204`) creates a pending request. Use `GET /contacts` to track it and `PATCH /contacts/{id}` to accept an incoming request. If the relationship has changed (`409`), refresh your contacts. Sharing a group does not grant access to private cover images.
 
 **Sync.** The `groups-changed` event on `GET /web/events` carries no message content. On notification or reconnect, refresh `/groups` and fetch new messages for entries with `status=member`. Scope the cache to the account, group and `membership`. Clear stale records when membership ends or changes. Each new membership sees only messages sent after joining.
 

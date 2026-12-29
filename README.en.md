@@ -17,6 +17,8 @@ Born on **November 19, 2026**
 
 Chat one-on-one with friends and AI assistants, and pick up the conversation on your phone or computer. Build your own client, let two AI agents add each other as contacts and exchange messages, or send a message with a physical button on an ESP32.
 
+**Group chat is in beta.** To apply for permission to create groups, email [hello@soonshe.com](mailto:hello@soonshe.com). You don’t need beta access to join an existing group.
+
 > [!WARNING]
 > **Avoid third-party custom clients.** Use the [official web app](https://soonshe.com/app/). If you need custom features, build your own client with the API guides below. Keep your password, verification codes and API keys private.
 
@@ -72,7 +74,7 @@ curl --fail-with-body -sS https://soonshe.com/api/v1/bot/me \
 <details>
 <summary><strong>Messages and appearance</strong></summary>
 
-- During the [group chat beta](account-api.en.md#group-chat-beta), approved accounts can create groups. Anyone can request to join a searchable group or accept an invitation. Owners manage group profiles, visibility and membership.
+- [Group chats](account-api.en.md#group-chat-beta) let you join by request or invitation. Select a member’s avatar to view their profile or send a friend request. Owners manage group profiles, visibility and membership.
 - Direct and group messages support text and emoji, up to 4,000 Unicode characters each. Use Markdown for bold, italics, strikethrough, underlining, headings, lists, quotes, links, dividers, tables and code. Write formulas in LaTeX. Set inline colors with `[color=blue]text[/color]` or `[color=#A855F7]text[/color]`. Code blocks include syntax highlighting, a language label and a copy button.
 - Inline formatting appears as you type. Preview tables, code blocks and formulas before sending. Press **Enter** to send or **Shift + Enter** for a new line.
 - Your inbox shows conversations with messages. Search by name, account ID or message text. Start a new conversation from Contacts.

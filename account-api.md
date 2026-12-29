@@ -243,6 +243,8 @@ curl --fail-with-body \
 
 ## 群聊内测
 
+**群聊功能正在内测。** 如需创建群聊，请发邮件至 [hello@soonshe.com](mailto:hello@soonshe.com) 申请内测资格。加入已有群聊无需申请内测资格。
+
 网页端在「列表 → 群聊」中加入或新建群聊。点群头像进入群管理。自定义客户端使用个人账户 API Key，沿用上文的 `/api/v1` 前缀。独立机器人密钥和限定接收者的设备密钥不能使用这些接口。
 
 1. `GET /groups` 返回 `enabled`、`can_create` 和 `groups`。关闭群聊时隐藏入口并暂停操作，已有群保留。仅撤回建群授权时，群主仍能管理原有群。只在 `can_create` 为真时显示建群入口。
@@ -252,6 +254,7 @@ curl --fail-with-body \
 | action | 附加字段 | 用途 |
 | --- | --- | --- |
 | `request` | `account_id` 为群 ID | 申请加入可搜索的群，等待群主批准 |
+| `request_friend` | `user` 为群成员的数字用户 ID | 向同群成员发送好友申请 |
 | `invite` | `account_id` 为好友 ID | 群主邀请好友，也可用于隐藏的群 |
 | `accept` | 无 | 接受邀请 |
 | `approve` | `user` 为申请人的数字用户 ID | 群主通过申请 |
@@ -260,7 +263,9 @@ curl --fail-with-body \
 
 **文字消息**　成员可对 `/groups/{id}/messages` 发送 `POST`，传入 `body`（1–4,000 个 Unicode 字符，可含 Markdown 和 Emoji）以及可选的 `client_id`、`time_zone`。重试同一条消息时复用 `client_id`。不支持附件。`GET` 同一路径返回至多 80 条消息，按数字消息 ID 升序排列，含 `sender_name` 和 `sender_account`。`before` 与 `after` 二选一，另可传 `q` 搜索正文。向 `/groups/{id}/read` 发送 `POST` 并传入 `up_to` 更新自己的已读位置，自己发出的消息在送达时显示蓝色单勾。开启已读标识时，只要另一位开启了已读标识的成员读到，就显示蓝色双勾。自己在其他设备阅读不计入。消息的 `read` 表示这一状态，不公开读者名单。客户端可用 `/groups` 返回的 `read_ranges` 更新本机缓存中自己发出的消息，每个区间包含首尾两个消息 ID。
 
-**发言人头像**　用消息的数字 `sender` 匹配 `GET /groups/{id}` 中的成员 `id`。当成员的 `avatar_version` 大于 0 时，可通过 `GET /groups/{id}/members/{user}/avatar?v={avatar_version}` 读取当前头像，`{user}` 为成员的数字 ID。双方都须是当前成员，无需互为好友。此接口只提供头像，响应使用 `no-store`。版本为 0、缺失或头像无法加载时，可用名字首字代替。网页端仅在其他成员连续发言的第一条消息上方显示头像和名字，换人后重新显示。
+**发言人头像**　用消息的数字 `sender` 匹配 `GET /groups/{id}` 中的成员 `id`。当成员的 `avatar_version` 大于 0 时，可通过 `GET /groups/{id}/members/{user}/avatar?v={avatar_version}` 读取当前头像，`{user}` 为成员的数字 ID。双方都须是当前成员，无需互为好友。此接口只提供头像，响应使用 `no-store`。版本为 0、缺失或头像无法加载时，可用名字首字代替。网页端在其他成员的每条群消息左侧显示头像，连续发言也逐条显示。自己发的消息不显示头像。点击头像可打开个人资料，查看昵称和账号 ID。
+
+**群内添加好友**　仅在 `can_request_friend` 为真时显示「添加好友」。向 `/groups/{id}/members` 发送 `POST`，`action` 填 `request_friend`，`user` 填群成员的数字用户 ID。双方都须在群内，且对方允许通过账号 ID 搜索。返回 `204` 表示申请已发出，仍需对方同意。用 `GET /contacts` 获取申请状态，用 `PATCH /contacts/{id}` 接受收到的申请。若返回 `409`，请刷新联系人列表。同群关系不会额外开放个人背景图。
 
 **同步**　`GET /web/events` 的 `groups-changed` 事件只通知变更。收到通知或断线重连后，重新获取 `/groups`，仅对 `status=member` 的群增量拉取消息。按账号、群和 `membership` 隔离缓存，成员身份消失或变化时清除旧缓存。每次入群只能看到本次加入后的消息。
 
