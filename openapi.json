@@ -420,17 +420,12 @@
           "schema": { "type": "integer", "format": "int64", "minimum": 1 },
           "description": "成员的数字 ID，对应群消息中的 sender。"
         },
-        {
-          "name": "v",
-          "in": "query",
-          "schema": { "type": "integer", "format": "int64", "minimum": 1 },
-          "description": "成员的 avatar_version，可用于在头像变更后更新图片地址。始终返回当前头像。"
-        }
+        { "$ref": "#/components/parameters/ImageVersion" }
       ],
       "get": {
         "operationId": "getGroupMemberAvatar",
         "summary": "读取同群成员的头像",
-        "description": "请求方和目标用户均须为当前成员，无需好友关系。仅提供头像，响应不缓存。",
+        "description": "请求方和目标用户均须为当前成员，无需好友关系。仅提供头像。v 与成员的 avatar_version 匹配时，网页登录会话可私有缓存 30 天。使用 API Key、未提供 v 或版本不匹配时返回 no-store。",
         "tags": ["群聊"],
         "responses": {
           "200": {

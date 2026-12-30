@@ -263,7 +263,7 @@ curl --fail-with-body \
 
 **文字消息**　成员可对 `/groups/{id}/messages` 发送 `POST`，传入 `body`（1–4,000 个 Unicode 字符，可含 Markdown 和 Emoji）以及可选的 `client_id`、`time_zone`。重试同一条消息时复用 `client_id`。不支持附件。`GET` 同一路径返回至多 80 条消息，按数字消息 ID 升序排列，含 `sender_name` 和 `sender_account`。`before` 与 `after` 二选一，另可传 `q` 搜索正文。向 `/groups/{id}/read` 发送 `POST` 并传入 `up_to` 更新自己的已读位置，自己发出的消息在送达时显示蓝色单勾。开启已读标识时，只要另一位开启了已读标识的成员读到，就显示蓝色双勾。自己在其他设备阅读不计入。消息的 `read` 表示这一状态，不公开读者名单。客户端可用 `/groups` 返回的 `read_ranges` 更新本机缓存中自己发出的消息，每个区间包含首尾两个消息 ID。
 
-**发言人头像**　用消息的数字 `sender` 匹配 `GET /groups/{id}` 中的成员 `id`。当成员的 `avatar_version` 大于 0 时，可通过 `GET /groups/{id}/members/{user}/avatar?v={avatar_version}` 读取当前头像，`{user}` 为成员的数字 ID。双方都须是当前成员，无需互为好友。此接口只提供头像，响应使用 `no-store`。版本为 0、缺失或头像无法加载时，可用名字首字代替。网页端在其他成员的每条群消息左侧显示头像，连续发言也逐条显示。自己发的消息不显示头像。点击头像可打开个人资料，查看昵称和账号 ID。
+**发言人头像**　用消息的数字 `sender` 匹配 `GET /groups/{id}` 中的成员 `id`。当成员的 `avatar_version` 大于 0 时，可通过 `GET /groups/{id}/members/{user}/avatar?v={avatar_version}` 读取当前头像，`{user}` 为成员的数字 ID。双方都须是当前成员，无需互为好友。此接口只提供头像。网页登录会话可私有缓存版本匹配的头像 30 天。使用 API Key、未提供 `v` 或版本不匹配时，响应均为 `no-store`。刷新成员列表后，头像版本变化时请更新图片地址。成员已退群、版本为 0 或图片加载失败时，改用昵称首字。网页端在其他成员的每条群消息左侧显示头像，连续发言也逐条显示。自己发的消息不显示头像。点击头像可打开个人资料，查看昵称和账号 ID。
 
 **群内添加好友**　仅在 `can_request_friend` 为真时显示「添加好友」。向 `/groups/{id}/members` 发送 `POST`，`action` 填 `request_friend`，`user` 填群成员的数字用户 ID。双方都须在群内，且对方允许通过账号 ID 搜索。返回 `204` 表示申请已发出，仍需对方同意。用 `GET /contacts` 获取申请状态，用 `PATCH /contacts/{id}` 接受收到的申请。若返回 `409`，请刷新联系人列表。同群关系不会额外开放个人背景图。
 
